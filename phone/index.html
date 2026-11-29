@@ -122,7 +122,7 @@
   const DEMO = params.has("demo");
   const sid = params.get("s");
   const me = window.fairClientId("phone");
-  let state = "intro", joinTimer = null, wakeLock = null;
+  let state = "intro", joinTimer = null, wakeLock = null, commState = "connecting";
 
   $("introMallet").innerHTML = FairArt.mallet("a");
   $("playMallet").innerHTML = FairArt.mallet("b");
@@ -144,6 +144,7 @@
   const comm = FairComm({
     demo: DEMO, clientId: me,
     onState(st){
+      commState = st;
       if ((st === "nokey" || st === "nolib" || st === "failed") && state !== "intro") {
         info("אופס", st === "nokey" ? "המתקן עוד לא מוגדר (חסר מפתח)." : "אין חיבור לאינטרנט. בדקו את הרשת ונסו שוב.", true);
       }
@@ -169,11 +170,15 @@
   });
 
   function join(){
+    if (commState === "nokey"){ state = "info"; info("המתקן עוד לא מוכן", "חסר מפתח Ably בקובץ lib/config.js. קראו לצוות."); return; }
+    if (commState === "nolib" || commState === "failed"){ state = "info"; info("אין חיבור", "לא הצלחנו להתחבר לשרת. בדקו את האינטרנט ונסו שוב.", true); return; }
     state = "wait"; show("waitScr");
     comm.publish("join", { s: sid, p: me });
     clearTimeout(joinTimer);
     joinTimer = setTimeout(() => {
-      if (state === "wait"){ state = "info"; info("המסך לא ענה", "בדקו שיש אינטרנט ונסו שוב. אם זה חוזר — קראו לצוות.", true); }
+      if (state === "wait"){ state = "info";
+        if (DEMO) info("מצב הדגמה", "בכתובת עם ?demo הטלפון והמסך מדברים רק כששניהם לשוניות באותו דפדפן. כדי לסרוק מטלפון אמיתי, פתחו את המסך הגדול בלי ?demo.");
+        else info("המסך לא ענה", "בדקו שיש אינטרנט ונסו שוב. אם זה חוזר — קראו לצוות.", true); }
     }, 8000);
   }
 
