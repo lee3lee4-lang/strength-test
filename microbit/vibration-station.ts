@@ -30,7 +30,7 @@ function motor(on: boolean) {
 }
 
 function showIdle() {
-    basic.showIcon(IconNames.Asleep)
+    basic.showIcon(IconNames.Asleep, 0)     // 0 = בלי השהיה אחרי הציור
 }
 
 function showBuzz() {
@@ -40,12 +40,13 @@ function showBuzz() {
         # . # . #
         . # . # .
         # . # . #
-        `)
+        `, 0)
 }
 
 function vibrate(pattern: number[]) {
     if (buzzing) return
     buzzing = true
+    motor(true)                 // קודם המנוע — מיד, בלי לחכות למסך
     showBuzz()
     for (let i = 0; i < pattern.length; i++) {
         motor(i % 2 == 0)
@@ -67,14 +68,10 @@ radio.onReceivedString(function (msg: string) {
     }
 })
 
-// כפתור A
-input.onButtonPressed(Button.A, function () {
-    control.inBackground(function () { vibrate(BUTTON_PATTERN) })
-})
-
-// הכפתור ב-P1 (רק ברגע הלחיצה; החזקה לא מפעילה שוב ושוב)
+// כפתור A או הכפתור ב-P1 — מגיב ברגע הלחיצה (לא בשחרור).
+// החזקה לא מפעילה שוב ושוב.
 basic.forever(function () {
-    const pressed = pins.digitalReadPin(BUTTON) == PRESSED
+    const pressed = pins.digitalReadPin(BUTTON) == PRESSED || input.buttonIsPressed(Button.A)
     if (pressed && !wasPressed) {
         control.inBackground(function () { vibrate(BUTTON_PATTERN) })
     }
