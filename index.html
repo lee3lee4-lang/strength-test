@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מבחן הכוח — מסך המשחק</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#c8141f; --red-d:#7a0710; --gold:#f2c14e; --gold-d:#a87a12; --cream:#fff4dc;
+    --ink:#1b0a0c; --ok:#3ccf6e; --warn:#ffb020; --bad:#ff4d4d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{
+    font-family:Rubik, system-ui, sans-serif; color:var(--cream);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,210,120,.25), transparent 60%),
+      repeating-linear-gradient(90deg, #8e0c16 0 6vw, #6d0911 6vw 12vw);
+  }
+  body::after{ /* vignette */
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55));
+  }
+  .display{font-family:"Secular One", Rubik, sans-serif}
+
+  /* ---------- layout ---------- */
+  #stage{position:fixed;inset:0;display:grid;grid-template-columns:minmax(220px,30vw) 1fr;align-items:center}
+  #towerWrap{height:100vh;display:flex;align-items:center;justify-content:center;padding:2vh 0}
+  #towerWrap svg{height:96vh;width:auto;filter:drop-shadow(0 1.5vh 2vh rgba(0,0,0,.5))}
+  #main{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center}
+  .panel{display:none;flex-direction:column;align-items:center;gap:2.2vh;width:100%}
+  .panel.on{display:flex}
+
+  /* ---------- QR screen ---------- */
+  h1.title{
+    margin:0;font-size:min(11vh,8vw);line-height:1;color:var(--gold);
+    text-shadow:0 .5vh 0 var(--red-d), 0 1vh 2vh rgba(0,0,0,.5);
+    letter-spacing:.02em;
+  }
+  .sub{font-size:min(3.6vh,2.6vw);margin:0;opacity:.95}
+  #qrFrame{
+    background:var(--cream);border-radius:3vh;padding:2.4vh;
+    box-shadow:0 0 0 1vh var(--gold), 0 0 0 1.6vh var(--red-d), 0 3vh 5vh rgba(0,0,0,.5);
+    position:relative;
+  }
+  #qr{width:min(42vh,32vw);height:min(42vh,32vw);display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:2vh;word-break:break-all}
+  #qr svg{width:100%;height:100%;display:block}
+  .scan{font-size:min(4.4vh,3vw);font-weight:800;color:var(--gold);margin:1vh 0 0}
+  #qrUrl{font-size:1.6vh;opacity:.55;direction:ltr}
+
+  /* ---------- game screen ---------- */
+  #timer{font-size:min(7vh,5vw);color:var(--gold);text-shadow:0 .4vh 0 var(--red-d)}
+  #timer.low{color:#fff;animation:pulse .5s infinite alternate}
+  #msg{font-size:min(5.5vh,4vw);min-height:7vh;font-weight:800;text-shadow:0 .3vh 1vh rgba(0,0,0,.6)}
+  #msg.pop{animation:pop .35s ease-out}
+  #hint{font-size:min(3.4vh,2.4vw);color:var(--gold);min-height:4vh}
+  #camBox{position:relative;width:min(62vh,46vw);aspect-ratio:4/3;border-radius:2.4vh;overflow:hidden;
+    box-shadow:0 0 0 .8vh var(--gold), 0 2vh 4vh rgba(0,0,0,.5);background:#000}
+  #cam,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  #handsTag{position:absolute;top:1.2vh;inset-inline-start:1.2vh;background:rgba(0,0,0,.6);border-radius:99px;padding:.6vh 1.6vh;font-size:2.4vh;font-weight:800}
+  #camMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2vh;font-size:2.4vh;background:rgba(0,0,0,.6)}
+  #camMsg:empty{display:none}
+
+  /* ---------- end screens ---------- */
+  #winPanel .big{font-size:min(16vh,12vw);color:var(--gold);line-height:1;margin:0;text-shadow:0 .7vh 0 var(--red-d),0 0 4vh rgba(255,220,120,.8);animation:bounce .6s ease-in-out infinite alternate}
+  #winPanel .art,#losePanel .art{width:min(36vh,26vw)}
+  #winPanel .art{animation:wiggle 1.2s ease-in-out infinite}
+  #losePanel .big{font-size:min(10vh,8vw);color:var(--gold);margin:0}
+
+  /* ---------- tower ---------- */
+  .bulb{fill:#ffe9a0}
+  .bulbs .bulb{animation:chase 1.2s infinite}
+  .win .bulbs .bulb{animation:flash .18s infinite alternate}
+  #bellG.ring{animation:ring .12s 10 alternate;transform-origin:120px 110px}
+  #puck{filter:drop-shadow(0 0 6px rgba(255,230,140,.9))}
+
+  /* ---------- settings ---------- */
+  #gear{position:fixed;bottom:1.4vh;left:1.4vh;z-index:30;width:4.4vh;height:4.4vh;border-radius:50%;border:0;
+    background:rgba(0,0,0,.35);color:#fff;font-size:2.4vh;cursor:pointer;opacity:.45}
+  #gear:hover{opacity:1}
+  #dots{position:fixed;bottom:2vh;left:7vh;z-index:30;display:flex;gap:1vh;font-size:1.5vh;opacity:.7}
+  .dot{display:inline-flex;align-items:center;gap:.5vh}
+  .dot i{width:1.3vh;height:1.3vh;border-radius:50%;background:#888;display:inline-block}
+  .dot.ok i{background:var(--ok)} .dot.warn i{background:var(--warn)} .dot.bad i{background:var(--bad)}
+  #panel{position:fixed;top:0;bottom:0;left:0;width:min(430px,92vw);z-index:40;background:#1d0f12f2;color:#fff;
+    padding:18px 18px 30px;overflow:auto;transform:translateX(-105%);transition:transform .25s;font-size:14px;direction:rtl;
+    box-shadow:0 0 30px rgba(0,0,0,.6)}
+  #panel.open{transform:none}
+  #panel h2{margin:0 0 10px;font-size:18px}
+  #panel h3{margin:18px 0 6px;font-size:15px;color:var(--gold)}
+  #panel button{font:inherit;background:var(--gold);color:var(--ink);border:0;border-radius:8px;padding:7px 12px;margin:3px 0 3px 6px;cursor:pointer;font-weight:600}
+  #panel button.sec{background:#ffffff22;color:#fff}
+  #panel .row{display:flex;align-items:center;gap:8px;margin:6px 0}
+  #panel label{flex:1}
+  #panel input[type=range]{flex:1.2}
+  #panel .val{width:48px;text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+  #panel .stat{padding:4px 0;border-bottom:1px solid #ffffff14}
+  #log{direction:ltr;text-align:left;font:12px/1.4 ui-monospace,monospace;background:#000a;border-radius:8px;padding:8px;height:170px;overflow:auto;white-space:pre-wrap}
+  #debug{direction:ltr;text-align:left;font:13px/1.5 ui-monospace,monospace;background:#000a;border-radius:8px;padding:8px}
+  .small{font-size:12px;opacity:.7}
+
+  /* ---------- start overlay ---------- */
+  #startOv{position:fixed;inset:0;z-index:50;background:#1d0f12ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;padding:4vh}
+  #startOv button{font:800 3.4vh Rubik,sans-serif;background:var(--gold);color:var(--ink);border:0;border-radius:2vh;padding:2vh 5vh;cursor:pointer;box-shadow:0 .6vh 0 var(--gold-d)}
+  #startOv p{max-width:60ch;font-size:2.2vh;opacity:.85;margin:0}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:19}
+  .shake{animation:shake .45s}
+
+  @keyframes chase{0%,100%{opacity:.35}50%{opacity:1}}
+  @keyframes flash{from{opacity:.2;fill:#fff}to{opacity:1;fill:#ffd23f}}
+  @keyframes ring{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  @keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-1.5vh) scale(1.05)}}
+  @keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-1.2vh,.6vh)}40%{transform:translate(1vh,-.8vh)}60%{transform:translate(-.8vh,.4vh)}80%{transform:translate(.6vh,-.4vh)}}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="towerWrap"></div>
+  <div id="main">
+
+    <!-- 1. QR -->
+    <div class="panel on" id="qrPanel">
+      <h1 class="title display">מבחן הכוח</h1>
+      <p class="sub">יש לך מספיק כוח להגיע עד הפעמון?</p>
+      <div id="qrFrame"><div id="qr">…</div></div>
+      <p class="scan">סרקו עם הטלפון כדי לשחק 📱</p>
+      <div id="qrUrl"></div>
+    </div>
+
+    <!-- 2. game -->
+    <div class="panel" id="gamePanel">
+      <div id="timer" class="display">40</div>
+      <div id="msg">הרימו את הפטיש... ובום!</div>
+      <div id="camBox">
+        <video id="cam" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="handsTag">✋ 0</div>
+        <div id="camMsg"></div>
+      </div>
+      <div id="hint"></div>
+    </div>
+
+    <!-- 3. win -->
+    <div class="panel" id="winPanel">
+      <p class="big display">אלוף!</p>
+      <div class="art" id="winArt"></div>
+      <p class="sub" style="font-size:min(5vh,3.6vw);font-weight:800">קח את הפרס שלך 🏆</p>
+    </div>
+
+    <!-- 4. lose -->
+    <div class="panel" id="losePanel">
+      <p class="big display">כמעט!</p>
+      <div class="art" id="loseArt"></div>
+      <p class="sub">הפעם הפעמון לא צלצל... רוצים לנסות שוב? סרקו שוב את הקוד</p>
+    </div>
+
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+<div id="flash"></div>
+
+<div id="dots">
+  <span class="dot" id="dAbly"><i></i>אינטרנט</span>
+  <span class="dot" id="dUsb"><i></i>מיקרו:ביט</span>
+  <span class="dot" id="dCam"><i></i>מצלמה</span>
+</div>
+<button id="gear" title="הגדרות (S)">⚙</button>
+
+<aside id="panel">
+  <h2>הגדרות המתקן</h2>
+  <div class="small">נפתח ונסגר בכפתור ⚙ או במקש S. המבקרים לא צריכים לראות את זה.</div>
+
+  <h3>מצב</h3>
+  <div class="stat" id="sAbly">Ably: …</div>
+  <div class="stat" id="sUsb">מיקרו:ביט: לא מחובר</div>
+  <div class="stat" id="sCam">מצלמה: …</div>
+  <div>
+    <button id="bUsb">חיבור מיקרו:ביט</button>
+    <button id="bFull" class="sec">מסך מלא</button>
+  </div>
+
+  <h3>בדיקות</h3>
+  <div>
+    <button id="bTestVib" class="sec">בדיקת מנוע רטט</button>
+    <button id="bFakeJoin" class="sec">כאילו טלפון סרק</button>
+    <button id="bReset" class="sec">חזרה ל-QR</button>
+  </div>
+  <div class="small">במשחק: מקש 1 = מכה ביד אחת, 2 = מכה בשתי ידיים (חלשה), 3 = מכת ניצחון.</div>
+
+  <h3>כיול התנועה</h3>
+  <div id="debug">עוד לא הייתה מכה</div>
+  <div class="row"><label>מהירות לניצחון (שתי ידיים)</label><input type="range" id="tWin" min="0.8" max="5" step="0.1"><span class="val" id="vWin"></span></div>
+  <div class="row"><label>הכי גבוה ביד אחת</label><input type="range" id="tOne" min="0.3" max="0.9" step="0.05"><span class="val" id="vOne"></span></div>
+  <div class="row"><label>מהירות מינימלית</label><input type="range" id="tMin" min="0.2" max="2" step="0.1"><span class="val" id="vMin"></span></div>
+  <div class="row"><label>כמה להרים (גובה)</label><input type="range" id="tUp" min="0.05" max="0.4" step="0.01"><span class="val" id="vUp"></span></div>
+  <div class="row"><label>כמה להוריד (גובה)</label><input type="range" id="tDown" min="0.05" max="0.5" step="0.01"><span class="val" id="vDown"></span></div>
+  <div class="row"><label>כמה "ביחד" (שתי ידיים)</label><input type="range" id="tTwo" min="0.3" max="1" step="0.05"><span class="val" id="vTwo"></span></div>
+  <button id="bTuneReset" class="sec">ערכי ברירת מחדל</button>
+  <div class="small">גובה = חלק מגובה התמונה (1 = כל התמונה). מהירות = גבהי-תמונה בשנייה.</div>
+
+  <h3>יומן</h3>
+  <div id="log"></div>
+</aside>
+
+<div id="startOv">
+  <h1 class="title display">מבחן הכוח</h1>
+  <p>לחיצה אחת לפני הפתיחה: מפעילה את הצליל, את המצלמה ואת המסך הדולק.</p>
+  <button id="bStart">פתיחת המתקן 🎪</button>
+  <p class="small" id="startNote"></p>
+</div>
+
+<script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
+<script src="lib/config.js"></script>
+<script src="lib/qr.js"></script>
+<script src="lib/art.js"></script>
+<script src="lib/comm.js"></script>
+<script type="module">
+const CFG = window.FAIR_CONFIG || {};
+const PROJECT = CFG.RADIO_PROJECT || "striker";
+const params = new URLSearchParams(location.search);
+const DEMO = params.has("demo");
+const $ = (id) => document.getElementById(id);
+
+/* =====================================================================
+   יומן
+   ===================================================================== */
+function log(...a){
+  const line = new Date().toLocaleTimeString("he-IL") + "  " + a.join(" ");
+  console.log(line);
+  const el = $("log"); el.textContent += line + "\n";
+  if (el.textContent.length > 20000) el.textContent = el.textContent.slice(-15000);
+  el.scrollTop = el.scrollHeight;
+}
+
+/* =====================================================================
+   כיול (נשמר בדפדפן הזה)
+   ===================================================================== */
+const DEFAULT_TUNE = { winSpeed: 2.2, oneHandMax: 0.65, minSpeed: 0.6, upDist: 0.12, downDist: 0.15, twoRatio: 0.6 };
+let tune = { ...DEFAULT_TUNE };
+try { Object.assign(tune, JSON.parse(localStorage.getItem("fair-striker-tune") || "{}")); } catch(e){}
+const tuneMap = { tWin:"winSpeed", tOne:"oneHandMax", tMin:"minSpeed", tUp:"upDist", tDown:"downDist", tTwo:"twoRatio" };
+function showTune(){
+  for (const [id,k] of Object.entries(tuneMap)){
+    $(id).value = tune[k]; $("v"+id.slice(1)).textContent = (+tune[k]).toFixed(2);
+  }
+}
+for (const [id,k] of Object.entries(tuneMap)){
+  $(id).addEventListener("input", () => {
+    tune[k] = parseFloat($(id).value); showTune();
+    try { localStorage.setItem("fair-striker-tune", JSON.stringify(tune)); } catch(e){}
+  });
+}
+$("bTuneReset").onclick = () => { tune = { ...DEFAULT_TUNE }; try{localStorage.removeItem("fair-striker-tune")}catch(e){}; showTune(); };
+showTune();
+
+/* =====================================================================
+   המגדל
+   ===================================================================== */
+const RAIL_TOP = 210, RAIL_BOT = 860;
+function starPath(cx, cy, R, r, n = 8){
+  let d = "";
+  for (let i = 0; i < n * 2; i++){
+    const a = Math.PI * i / n - Math.PI / 2, rad = i % 2 ? r : R;
+    d += (i ? "L" : "M") + (cx + rad * Math.cos(a)).toFixed(1) + " " + (cy + rad * Math.sin(a)).toFixed(1);
+  }
+  return d + "Z";
+}
+function buildTower(){
+  const letters = ["מ","ב","ח","ן","","כ","ו","ח"];
+  let badges = "", bulbs = "", text = "";
+  for (let k = 1; k <= 10; k++){
+    const y = RAIL_BOT - (k / 10) * (RAIL_BOT - RAIL_TOP);
+    badges += `<path d="${starPath(188, y, 21, 13)}" fill="url(#tSilver)" stroke="#555" stroke-width="1"/>
+      <circle cx="188" cy="${y}" r="12" fill="#1b1b22"/>
+      <text x="188" y="${y + 4.5}" font-size="${k === 10 ? 10 : 12}" text-anchor="middle" fill="#f2c14e" font-family="Rubik" font-weight="800">${k * 10}</text>`;
+  }
+  letters.forEach((ch, i) => {
+    if (!ch) return;
+    text += `<text x="88" y="${260 + i * 76}" font-size="64" text-anchor="middle" fill="#ffd23f" stroke="#1b0a0c" stroke-width="3" paint-order="stroke" font-family="Secular One, Rubik" >${ch}</text>`;
+  });
+  let n = 0;
+  for (let y = 190; y <= 880; y += 38){
+    bulbs += `<circle class="bulb" cx="44" cy="${y}" r="5" style="animation-delay:${(n % 4) * -0.3}s"/>`;
+    bulbs += `<circle class="bulb" cx="216" cy="${y}" r="5" style="animation-delay:${((n + 2) % 4) * -0.3}s"/>`;
+    n++;
+  }
+  $("towerWrap").innerHTML = `
+<svg id="tower" viewBox="0 0 260 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tRed" x1="0" x2="1"><stop offset="0" stop-color="#8a0a12"/><stop offset=".35" stop-color="#e0222d"/><stop offset=".7" stop-color="#c8141f"/><stop offset="1" stop-color="#6d0910"/></linearGradient>
+    <linearGradient id="tGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#e6b23a"/><stop offset="1" stop-color="#9a6e10"/></linearGradient>
+    <linearGradient id="tSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".5" stop-color="#b9b9c2"/><stop offset="1" stop-color="#7d7d88"/></linearGradient>
+    <linearGradient id="tRail" x1="0" x2="1"><stop offset="0" stop-color="#555"/><stop offset=".5" stop-color="#ddd"/><stop offset="1" stop-color="#444"/></linearGradient>
+    <radialGradient id="tBell" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a80"/><stop offset=".6" stop-color="#d81f2a"/><stop offset="1" stop-color="#7a0a10"/></radialGradient>
+    <radialGradient id="tPuck" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#8a6212"/></radialGradient>
+  </defs>
+  <!-- base -->
+  <rect x="14" y="930" width="232" height="34" rx="6" fill="url(#tRed)" stroke="#4a050b" stroke-width="3"/>
+  <!-- column -->
+  <path d="M40 920 V150 Q40 96 130 96 Q220 96 220 150 V920 Z" fill="url(#tRed)" stroke="url(#tGold)" stroke-width="8"/>
+  <g class="bulbs">${bulbs}</g>
+  ${text}
+  <!-- rail -->
+  <rect x="${RAIL_X - 4}" y="140" width="8" height="${RAIL_BOT - 140 + 20}" fill="url(#tRail)"/>
+  ${badges}
+  <!-- bell + star -->
+  <g id="bellG">
+    <path d="${starPath(RAIL_X, 108, 92, 46, 8)}" fill="url(#tSilver)" stroke="#666" stroke-width="2"/>
+    <circle cx="${RAIL_X}" cy="108" r="36" fill="url(#tBell)" stroke="#4a050b" stroke-width="3"/>
+    <circle cx="${RAIL_X}" cy="108" r="12" fill="#7a0a10"/>
+    <ellipse cx="${RAIL_X - 12}" cy="94" rx="10" ry="6" fill="#fff" opacity=".5"/>
+  </g>
+  <!-- strike pad -->
+  <rect x="${RAIL_X - 34}" y="872" width="68" height="58" rx="6" fill="url(#tRed)" stroke="#4a050b" stroke-width="3"/>
+  <ellipse cx="${RAIL_X}" cy="872" rx="34" ry="9" fill="#2a2a30"/>
+  <rect x="${RAIL_X - 6}" y="852" width="12" height="20" fill="url(#tSilver)"/>
+  <!-- puck -->
+  <g id="puck"><circle cx="${RAIL_X}" cy="0" r="17" fill="url(#tPuck)" stroke="#6b4a0c" stroke-width="2"/><circle cx="${RAIL_X - 5}" cy="-5" r="5" fill="#fff" opacity=".8"/></g>
+  <!-- height label -->
+  <text id="hLabel" x="${RAIL_X}" y="0" font-size="30" text-anchor="middle" fill="#fff" stroke="#1b0a0c" stroke-width="5" paint-order="stroke" font-family="Rubik" font-weight="800" opacity="0"></text>
+</svg>`;
+  setPuck(0);
+}
+// התאמה: הכוכבים עם המספרים בצד ימין של המסילה
+function puckY(h){ return RAIL_BOT - h * (RAIL_BOT - RAIL_TOP); }
+let puckH = 0;
+function setPuck(h){
+  puckH = h;
+  const p = $("puck"); if (p) p.setAttribute("transform", `translate(0 ${puckY(h)})`);
+}
+const RAIL_X = 140;
+buildTower();
+
+/* אנימציה של הכדור: עולה, מחכה רגע, יורד */
+let puckAnim = null;
+function launchPuck(h, win){
+  return new Promise((resolve) => {
+    cancelAnimationFrame(puckAnim);
+    const label = $("hLabel");
+    const start = performance.now(), from = puckH;
+    const upT = 280 + 420 * h, holdT = win ? 99999 : 350, downT = 300 + 500 * h;
+    let rung = false;
+    const step = (now) => {
+      const t = now - start;
+      if (t < upT){
+        const k = t / upT, e = 1 - Math.pow(1 - k, 3);
+        setPuck(from + (h - from) * e);
+      } else if (t < upT + holdT){
+        setPuck(h);
+        if (!rung){
+          rung = true;
+          label.textContent = win ? "100" : Math.round(h * 100);
+          label.setAttribute("y", puckY(h) + 8);
+          label.setAttribute("x", RAIL_X - 62);
+          label.style.transition = "none"; label.style.opacity = 1;
+          setTimeout(() => { label.style.transition = "opacity .6s"; label.style.opacity = 0; }, 900);
+          resolve();
+        }
+      } else if (t < upT + holdT + downT){
+        const k = (t - upT - holdT) / downT;
+        setPuck(h * (1 - k * k));
+      } else { setPuck(0); return; }
+      puckAnim = requestAnimationFrame(step);
+    };
+    puckAnim = requestAnimationFrame(step);
+  });
+}
+
+/* =====================================================================
+   צלילים (נוצרים בדפדפן — אין קבצי שמע)
+   ===================================================================== */
+let actx = null;
+function audio(){
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+  if (actx && actx.state === "suspended") actx.resume();
+  return actx;
+}
+function tone(freq, t0, dur, type = "sine", vol = .2, glideTo = null){
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + .05);
+}
+function sndThunk(){
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  tone(140, t, .25, "sine", .5, 45);
+  const len = a.sampleRate * .12, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  f.type = "lowpass"; f.frequency.value = 900; g.gain.value = .5;
+  s.buffer = buf; s.connect(f).connect(g).connect(a.destination); s.start(t);
+}
+function sndRise(h){
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  tone(220, t, .25 + .4 * h, "triangle", .12, 220 + 900 * h);
+}
+function sndDing(){
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  [[1, .45, 3.2], [2.76, .18, 2], [5.4, .1, 1.2], [8.93, .05, .8]].forEach(([r, v, d]) => tone(1046 * r, t, d, "sine", v));
+  [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, t + .45 + i * .13, i === 5 ? .9 : .2, "square", .07));
+}
+function sndAlmost(){
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  [392, 370, 349, 330].forEach((f, i) => tone(f, t + i * .28, i === 3 ? .7 : .26, "triangle", .15));
+}
+
+/* =====================================================================
+   קונפטי
+   ===================================================================== */
+const cv = $("confetti"), cx2 = cv.getContext("2d");
+let parts = [], confAnim = 0;
+function confetti(){
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#f2c14e", "#ffffff", "#d81f2a", "#ffe9a0", "#3ccf6e", "#58b4ff"];
+  for (let i = 0; i < 260; i++) parts.push({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6,
+    vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 5, r: 5 + Math.random() * 8,
+    a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[i % cols.length]
+  });
+  cancelAnimationFrame(confAnim);
+  const loop = () => {
+    cx2.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += p.va; p.vy += .03;
+      cx2.save(); cx2.translate(p.x, p.y); cx2.rotate(p.a); cx2.fillStyle = p.c; cx2.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx2.restore(); });
+    parts = parts.filter(p => p.y < cv.height + 30);
+    if (parts.length) confAnim = requestAnimationFrame(loop); else cx2.clearRect(0, 0, cv.width, cv.height);
+  };
+  loop();
+}
+function flash(){
+  const f = $("flash"); f.style.transition = "none"; f.style.opacity = .8;
+  requestAnimationFrame(() => { f.style.transition = "opacity .6s"; f.style.opacity = 0; });
+}
+
+/* =====================================================================
+   מסכים ומצב המשחק
+   ===================================================================== */
+$("winArt").innerHTML = FairArt.bear();
+$("loseArt").innerHTML = FairArt.rabbit();
+const GAME_MS = (CFG.GAME_SECONDS || 40) * 1000;
+let state = "qr";        // qr | playing | win | lose
+let sid = "", player = null, gameEnd = 0, oneHandHits = 0, busyAnim = false, lastHandsAt = 0;
+
+function show(id){
+  for (const p of ["qrPanel", "gamePanel", "winPanel", "losePanel"]) $(p).classList.toggle("on", p === id);
+}
+function setMsg(t, hint){
+  const m = $("msg"); m.textContent = t; m.classList.remove("pop"); void m.offsetWidth; m.classList.add("pop");
+  if (hint !== undefined) $("hint").textContent = hint;
+}
+function phoneUrl(){
+  const u = new URL("phone/", location.href);
+  u.search = ""; u.searchParams.set("s", sid);
+  if (DEMO) u.searchParams.set("demo", "");
+  return u.toString().replace("demo=", "demo");
+}
+function renderQR(){
+  const url = phoneUrl();
+  $("qrUrl").textContent = url;
+  const box = $("qr");
+  try { box.innerHTML = FairQR.svg(url, "#1b0a0c"); }
+  catch (e) { box.textContent = "הכתובת ארוכה מדי ל-QR: " + url; log("QR:", e.message); }
+}
+function newSession(){
+  sid = Math.random().toString(36).slice(2, 8);
+  player = null; state = "qr"; busyAnim = false;
+  cancelAnimationFrame(puckAnim);
+  document.body.classList.remove("win"); $("tower").classList.remove("win");
+  setPuck(0); renderQR(); show("qrPanel");
+  log("QR חדש, משחק", sid);
+}
+function startGame(p){
+  player = p; state = "playing"; oneHandHits = 0; gameEnd = performance.now() + GAME_MS;
+  lastHandsAt = performance.now();
+  resetSwing();
+  show("gamePanel");
+  setMsg("הרימו את הפטיש... ובום! 🔨", "");
+  comm.publish("start", { s: sid, p });
+  audio(); tone(660, actx ? actx.currentTime : 0, .15, "square", .08);
+  log("שחקן הצטרף:", p);
+}
+function endGame(win){
+  if (state !== "playing") return;
+  state = win ? "win" : "lose";
+  if (win){
+    comm.publish("win", { s: sid, p: player });
+    sendUsb(PROJECT + ":WIN");
+    $("tower").classList.add("win");
+    $("bellG").classList.remove("ring"); void $("bellG").getBBox(); $("bellG").classList.add("ring");
+    sndDing(); flash(); confetti();
+    document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 500);
+    setTimeout(() => show("winPanel"), 900);
+    setTimeout(newSession, 10000);
+    log("🏆 ניצחון!");
+  } else {
+    comm.publish("end", { s: sid, p: player });
+    sndAlmost(); show("losePanel");
+    setTimeout(newSession, 6000);
+    log("נגמר הזמן");
+  }
+}
+// שעון
+setInterval(() => {
+  if (state !== "playing") return;
+  const left = Math.max(0, Math.ceil((gameEnd - performance.now()) / 1000));
+  $("timer").textContent = left;
+  $("timer").classList.toggle("low", left <= 5);
+  if (left <= 0) endGame(false);
+  else if (!DEMO && performance.now() - lastHandsAt > 20000) { log("אין ידיים מול המצלמה 20 שניות"); endGame(false); }
+}, 200);
+
+/* מכה! */
+const ONE_HAND_MSGS = ["חזק! 💪", "יפה! עוד!", "כמעט שם...", "עוד קצת כוח!", "וואו! אבל לא עד הסוף..."];
+async function strike(speed, ratio){
+  if (state !== "playing" || busyAnim) return;
+  const two = ratio >= tune.twoRatio;
+  let power = (speed - tune.minSpeed) / Math.max(0.1, tune.winSpeed - tune.minSpeed);
+  power = Math.max(0.04, Math.min(1, power));
+  const win = two && speed >= tune.winSpeed;
+  let h = two ? power : power * tune.oneHandMax;
+  if (!win) h = Math.min(h * (0.93 + Math.random() * 0.07), 0.94);
+  else h = 1;
+
+  $("debug").textContent =
+    `מהירות: ${speed.toFixed(2)}  (ניצחון מ-${tune.winSpeed})\n` +
+    `ביחד: ${(ratio * 100).toFixed(0)}%  → ${two ? "שתי ידיים ✔" : "יד אחת"}\n` +
+    `גובה: ${(h * 100).toFixed(0)}${win ? "  🏆" : ""}`;
+  log(`מכה: מהירות ${speed.toFixed(2)}, ביחד ${(ratio * 100).toFixed(0)}%, ${two ? "2 ידיים" : "יד אחת"}, גובה ${Math.round(h * 100)}`);
+
+  comm.publish("hit", { s: sid, p: player, h: Math.round(h * 100), two });
+  sndThunk(); sndRise(h);
+  busyAnim = true;
+  await launchPuck(h, win);
+  busyAnim = false;
+  if (win) { endGame(true); return; }
+  if (two) setMsg(h > .8 ? "כמעט!!! מהר יותר! ⚡" : "יפה! עכשיו חזק ומהר יותר!", "");
+  else {
+    oneHandHits++;
+    setMsg(ONE_HAND_MSGS[Math.min(oneHandHits - 1, ONE_HAND_MSGS.length - 1)],
+      oneHandHits >= 3 ? "רמז: אולי צריך שתי ידיים על הפטיש? 🙌" : "");
+  }
+}
+
+/* =====================================================================
+   זיהוי תנועה — MediaPipe Hand Landmarker
+   ===================================================================== */
+const video = $("cam"), ov = $("overlay"), octx = ov.getContext("2d");
+let landmarker = null, lastVideoTime = -1;
+const MP_VER = "0.10.14";
+const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`;
+const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`;
+const MP_MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+
+function camStatus(cls, text){ dot("dCam", cls); $("sCam").textContent = "מצלמה: " + text; $("camMsg").textContent = cls === "ok" ? "" : text; }
+async function startCamera(){
+  camStatus("warn", "מפעילים מצלמה…");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
+    video.srcObject = stream; await video.play();
+    ov.width = video.videoWidth || 640; ov.height = video.videoHeight || 480;
+  } catch (e) { camStatus("bad", "אין גישה למצלמה — אשרו בדפדפן (סמל המצלמה בשורת הכתובת)"); log("מצלמה:", e.message); return; }
+  camStatus("warn", "טוענים זיהוי ידיים…");
+  try {
+    const { FilesetResolver, HandLandmarker } = await import(MP_URL);
+    const fs = await FilesetResolver.forVisionTasks(MP_WASM);
+    const opts = (delegate) => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate }, runningMode: "VIDEO", numHands: 2,
+      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { landmarker = await HandLandmarker.createFromOptions(fs, opts("GPU")); }
+    catch (e) { log("GPU לא זמין, עוברים ל-CPU"); landmarker = await HandLandmarker.createFromOptions(fs, opts("CPU")); }
+    camStatus("ok", "מוכנה");
+    log("זיהוי ידיים מוכן");
+  } catch (e) { camStatus("bad", "זיהוי הידיים לא נטען (אינטרנט?)"); log("MediaPipe:", e.message); return; }
+  requestAnimationFrame(visionLoop);
+}
+
+const malletImg = new Image();
+malletImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(FairArt.mallet("o"));
+
+function visionLoop(){
+  requestAnimationFrame(visionLoop);
+  const active = state === "playing" || $("panel").classList.contains("open");
+  if (!active || !landmarker || video.readyState < 2 || video.currentTime === lastVideoTime) return;
+  lastVideoTime = video.currentTime;
+  const now = performance.now();
+  let res;
+  try { res = landmarker.detectForVideo(video, now); } catch (e) { return; }
+  const hands = res.landmarks || [];
+  processHands(hands, now);
+  drawHands(hands);
+}
+
+function handPoint(lm){
+  const ids = [0, 5, 9, 13, 17]; let x = 0, y = 0;
+  for (const i of ids){ x += lm[i].x; y += lm[i].y; }
+  return { x: x / ids.length, y: y / ids.length };
+}
+
+function drawHands(hands){
+  octx.clearRect(0, 0, ov.width, ov.height);
+  const W = ov.width, H = ov.height;
+  octx.fillStyle = "#f2c14e";
+  for (const lm of hands) for (const p of lm){ octx.beginPath(); octx.arc(p.x * W, p.y * H, 4, 0, 7); octx.fill(); }
+  if (hands.length && malletImg.complete){
+    const pts = hands.map(handPoint);
+    const mx = pts.reduce((s, p) => s + p.x, 0) / pts.length * W;
+    const my = pts.reduce((s, p) => s + p.y, 0) / pts.length * H;
+    const ang = Math.max(-1, Math.min(1, lastV * 0.5));
+    octx.save(); octx.translate(mx, my); octx.rotate(ang);
+    const s = H * 0.5; octx.drawImage(malletImg, -s * 0.33, -s * 0.95, s * 0.67, s); octx.restore();
+  }
+}
+
+/* מכונת מצבים: למעלה ואז למטה = מכה */
+let hist = [], swing = {}, lastV = 0;
+function resetSwing(){ hist = []; swing = { phase: "idle", anchor: null, top: 0, tTop: 0, peak: 0, moving: 0, together: 0, tEnd: 0 }; }
+resetSwing();
+
+function velocity(now, getY){
+  // מהירות לאורך ~120ms אחרונים (חיובי = יורד)
+  const cur = hist[hist.length - 1];
+  for (let i = hist.length - 2; i >= 0; i--){
+    const e = hist[i];
+    if (now - e.t >= 100){
+      const a = getY(e), b = getY(cur);
+      if (a == null || b == null) return null;
+      return (b - a) / ((now - e.t) / 1000);
+    }
+  }
+  return null;
+}
+
+function processHands(hands, now){
+  const pts = hands.map(handPoint).sort((a, b) => a.x - b.x);
+  $("handsTag").textContent = pts.length >= 2 ? "🙌 2" : pts.length === 1 ? "✋ 1" : "✋ 0";
+  if (!pts.length){
+    if (swing.phase !== "idle" && now - (hist.length ? hist[hist.length - 1].t : 0) > 1200) resetSwing();
+    return;
+  }
+  lastHandsAt = now;
+  const y = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+  hist.push({ t: now, y, n: pts.length, ys: pts.map(p => p.y) });
+  while (hist.length && now - hist[0].t > 700) hist.shift();
+
+  const v = velocity(now, e => e.y) ?? 0;
+  lastV = v;
+  const vA = velocity(now, e => e.n === 2 ? e.ys[0] : null);
+  const vB = velocity(now, e => e.n === 2 ? e.ys[1] : null);
+  const s = swing;
+
+  switch (s.phase){
+    case "idle":
+      s.anchor = s.anchor == null ? y : Math.max(s.anchor, y);
+      if (s.anchor - y > tune.upDist){ s.phase = "raised"; s.top = y; s.tTop = now; }
+      break;
+    case "raised":
+      if (y < s.top){ s.top = y; s.tTop = now; }
+      if (y - s.top > 0.03 && v > 0.2){ s.phase = "down"; s.peak = 0; s.moving = 0; s.together = 0; }
+      break;
+    case "down":
+      if (y < s.top - 0.03){ s.phase = "raised"; s.top = y; s.tTop = now; break; } // חזר למעלה
+      s.peak = Math.max(s.peak, v);
+      if (v > 0.3){
+        s.moving++;
+        if (vA != null && vB != null && vA > 0.35 * v && vB > 0.35 * v) s.together++;
+      }
+      const dropped = y - s.top;
+      if (dropped >= tune.downDist && (v < 0.3 * s.peak || now - s.tTop > 1000)){
+        strike(s.peak, s.moving ? s.together / s.moving : 0);
+        s.phase = "cool"; s.tEnd = now;
+      } else if (now - s.tTop > 1500){ s.phase = "idle"; s.anchor = y; }
+      break;
+    case "cool":
+      if (now - s.tEnd > 300){ s.phase = "idle"; s.anchor = y; }
+      break;
+  }
+}
+
+/* =====================================================================
+   Ably
+   ===================================================================== */
+function dot(id, cls){ const d = $(id); d.classList.remove("ok", "warn", "bad"); if (cls) d.classList.add(cls); }
+const comm = FairComm({
+  demo: DEMO, clientId: "laptop",
+  onState(st, reason){
+    const map = { connected: ["ok", "מחובר"], connecting: ["warn", "מתחבר…"], disconnected: ["warn", "מתחבר מחדש…"],
+      suspended: ["bad", "אין אינטרנט"], failed: ["bad", "נכשל" + (reason && reason.message ? " — " + reason.message : "")],
+      closed: ["bad", "סגור"], nokey: ["bad", "אין מפתח ב-lib/config.js"], nolib: ["bad", "ספריית Ably לא נטענה (אינטרנט?)"] };
+    const [cls, txt] = map[st] || ["warn", st];
+    dot("dAbly", cls); $("sAbly").textContent = "Ably: " + txt + (DEMO ? " (מצב הדגמה, בלי Ably)" : "");
+    if (st !== "connecting") log("Ably:", st, reason && reason.message ? reason.message : "");
+  },
+  onMessage(m){
+    const d = m.data || {};
+    if (m.name !== "join") return;
+    if (state === "qr" && d.s === sid) startGame(d.p);
+    else if (state === "playing" && d.p === player && d.s === sid) comm.publish("start", { s: sid, p: player }); // אותו טלפון שלח שוב
+    else if (state !== "qr") comm.publish("busy", { p: d.p });
+    else comm.publish("expired", { p: d.p });
+  }
+});
+
+/* =====================================================================
+   USB — מיקרו:ביט ה-gateway
+   ===================================================================== */
+let port = null, writer = null, lastAlive = 0, usbAnswered = false;
+function usbStatus(cls, text){ dot("dUsb", cls); $("sUsb").textContent = "מיקרו:ביט: " + text; }
+async function openPort(p){
+  if (port) return;
+  try { await p.open({ baudRate: 115200, bufferSize: 16 }); }
+  catch (e) { usbStatus("bad", "לא נפתח — סגרו לשוניות MakeCode ונתקו/חברו"); log("USB:", e.message); return; }
+  port = p; writer = p.writable.getWriter(); usbAnswered = false;
+  usbStatus("warn", "מחובר, מחכים לתשובה…"); log("USB נפתח");
+  readLoop(p);
+  sendUsb("PING");
+  setTimeout(() => { if (port === p && !usbAnswered) usbStatus("bad", "מחובר, אבל אין תשובה — תוכנית ישנה/שגויה? נתקו וחברו"); }, 4000);
+}
+async function readLoop(p){
+  const dec = new TextDecoder(); let buf = "";
+  try {
+    while (p.readable){
+      const reader = p.readable.getReader();
+      try {
+        while (true){
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf("\n")) >= 0){ const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line) onUsbLine(line); }
+          if (buf.length > 500) buf = "";
+        }
+      } finally { reader.releaseLock(); }
+    }
+  } catch (e) { log("USB נקרא:", e.message); }
+  closePort();
+}
+async function closePort(){
+  const p = port; port = null;
+  try { writer && writer.releaseLock(); } catch(e){}
+  writer = null;
+  try { p && await p.close(); } catch(e){}
+  usbStatus(null, "לא מחובר — חברו את המיקרו:ביט");
+}
+function onUsbLine(line){
+  if (line === "gateway:ALIVE"){
+    lastAlive = Date.now();
+    if (!usbAnswered){ usbAnswered = true; usbStatus("ok", "מחובר — gateway מוכן"); log("ה-gateway ענה"); }
+    return;
+  }
+  if (!/^[a-z0-9-]{1,10}:[A-Z0-9_]{1,8}$/.test(line)){ log("התעלמות:", line); return; }
+  log("רדיו →", line);
+}
+async function sendUsb(msg){
+  if (!writer){ if (msg !== "PING") log("לא נשלח למיקרו:ביט (לא מחובר):", msg); return; }
+  try { await writer.write(new TextEncoder().encode(msg + "\n")); if (msg !== "PING") log("→ רדיו", msg); }
+  catch (e) { log("USB כתיבה:", e.message); }
+}
+setInterval(() => {
+  if (port && usbAnswered && Date.now() - lastAlive > 7000) usbStatus("warn", "לא שומעים את ה-gateway כבר " + Math.round((Date.now() - lastAlive) / 1000) + " שניות");
+}, 1000);
+
+if ("serial" in navigator){
+  navigator.serial.addEventListener("connect", (e) => { log("מיקרו:ביט חובר"); openPort(e.target); });
+  navigator.serial.addEventListener("disconnect", () => { log("מיקרו:ביט נותק"); closePort(); });
+  navigator.serial.getPorts().then(ps => { if (ps[0]) openPort(ps[0]); else usbStatus(null, "לא מחובר — לחצו 'חיבור מיקרו:ביט'"); });
+  $("bUsb").onclick = async () => {
+    try { const p = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x0d28 }] }); await closePort(); openPort(p); }
+    catch (e) { log("לא נבחר מיקרו:ביט"); }
+  };
+} else {
+  usbStatus("bad", "הדפדפן לא תומך ב-USB — פתחו ב-Chrome או Edge");
+  $("bUsb").disabled = true;
+}
+
+/* =====================================================================
+   כפתורים, מקשים, פתיחה
+   ===================================================================== */
+const togglePanel = () => $("panel").classList.toggle("open");
+$("gear").onclick = togglePanel;
+$("bFull").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+$("bTestVib").onclick = () => sendUsb(PROJECT + ":WIN");
+$("bFakeJoin").onclick = () => { if (state === "qr") startGame("test"); };
+$("bReset").onclick = () => newSession();
+addEventListener("keydown", (e) => {
+  if (e.key === "s" || e.key === "S" || e.key === "ד") togglePanel();
+  if (state === "playing"){
+    if (e.key === "1") strike(tune.winSpeed * 1.4, 0);
+    if (e.key === "2") strike(tune.minSpeed + (tune.winSpeed - tune.minSpeed) * 0.6, 1);
+    if (e.key === "3") strike(tune.winSpeed + 0.3, 1);
+  }
+});
+
+let wakeLock = null;
+async function keepAwake(){ try { wakeLock = await navigator.wakeLock.request("screen"); } catch(e){} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepAwake(); });
+
+$("bStart").onclick = () => {
+  audio(); keepAwake();
+  $("startOv").remove();
+  startCamera();
+};
+if (location.protocol === "file:") $("startNote").textContent = "שימו לב: פתחתם מקובץ. המצלמה וה-USB עובדים רק מכתובת https (GitHub Pages).";
+newSession();
+window.__striker = { processHands, startGame, get state(){ return state; } }; // לבדיקות
+</script>
+</body>
+</html>
