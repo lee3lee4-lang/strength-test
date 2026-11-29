@@ -143,7 +143,7 @@
       <div id="camBox">
         <video id="cam" playsinline muted></video>
         <canvas id="overlay"></canvas>
-        <div id="handsTag">✋ 0</div>
+        <div id="handsTag">…</div>
         <div id="camMsg"></div>
       </div>
       <div id="hint"></div>
@@ -199,14 +199,16 @@
 
   <h3>כיול התנועה</h3>
   <div id="debug">עוד לא הייתה מכה</div>
+  <div id="live" class="small" style="margin-top:6px">עכשיו: —</div>
   <div class="row"><label>מהירות לניצחון (שתי ידיים)</label><input type="range" id="tWin" min="0.8" max="5" step="0.1"><span class="val" id="vWin"></span></div>
   <div class="row"><label>הכי גבוה ביד אחת</label><input type="range" id="tOne" min="0.3" max="0.9" step="0.05"><span class="val" id="vOne"></span></div>
   <div class="row"><label>מהירות מינימלית</label><input type="range" id="tMin" min="0.2" max="2" step="0.1"><span class="val" id="vMin"></span></div>
   <div class="row"><label>כמה להרים (גובה)</label><input type="range" id="tUp" min="0.05" max="0.4" step="0.01"><span class="val" id="vUp"></span></div>
   <div class="row"><label>כמה להוריד (גובה)</label><input type="range" id="tDown" min="0.05" max="0.5" step="0.01"><span class="val" id="vDown"></span></div>
+  <div class="row"><label>כמה קרובות הידיים (ביחד)</label><input type="range" id="tGap" min="0.3" max="2" step="0.05"><span class="val" id="vGap"></span></div>
   <div class="row"><label>כמה "ביחד" (שתי ידיים)</label><input type="range" id="tTwo" min="0.3" max="1" step="0.05"><span class="val" id="vTwo"></span></div>
   <button id="bTuneReset" class="sec">ערכי ברירת מחדל</button>
-  <div class="small">גובה = חלק מגובה התמונה (1 = כל התמונה). מהירות = גבהי-תמונה בשנייה.</div>
+  <div class="small">גובה = חלק מגובה התמונה (1 = כל התמונה). מהירות = גבהי-תמונה בשנייה. מרחק בין הידיים = ביחידות של רוחב הכתפיים (1 = רוחב כתפיים).</div>
 
   <h3>יומן</h3>
   <div id="log"></div>
@@ -245,10 +247,10 @@ function log(...a){
 /* =====================================================================
    כיול (נשמר בדפדפן הזה)
    ===================================================================== */
-const DEFAULT_TUNE = { winSpeed: 2.2, oneHandMax: 0.65, minSpeed: 0.6, upDist: 0.12, downDist: 0.15, twoRatio: 0.6 };
+const DEFAULT_TUNE = { winSpeed: 2.2, oneHandMax: 0.65, minSpeed: 0.6, upDist: 0.12, downDist: 0.15, twoRatio: 0.6, togetherDist: 0.7 };
 let tune = { ...DEFAULT_TUNE };
 try { Object.assign(tune, JSON.parse(localStorage.getItem("fair-striker-tune") || "{}")); } catch(e){}
-const tuneMap = { tWin:"winSpeed", tOne:"oneHandMax", tMin:"minSpeed", tUp:"upDist", tDown:"downDist", tTwo:"twoRatio" };
+const tuneMap = { tWin:"winSpeed", tOne:"oneHandMax", tMin:"minSpeed", tUp:"upDist", tDown:"downDist", tTwo:"twoRatio", tGap:"togetherDist" };
 function showTune(){
   for (const [id,k] of Object.entries(tuneMap)){
     $(id).value = tune[k]; $("v"+id.slice(1)).textContent = (+tune[k]).toFixed(2);
@@ -556,14 +558,16 @@ async function strike(speed, ratio){
 }
 
 /* =====================================================================
-   זיהוי תנועה — MediaPipe Hand Landmarker
+   זיהוי תנועה — MediaPipe Pose Landmarker (שלד הגוף)
+   משתמשים בשורשי כף היד (15, 16) ובמרפקים (13, 14):
+   השלד רואה את שתי הידיים גם כשהן צמודות על הפטיש.
    ===================================================================== */
 const video = $("cam"), ov = $("overlay"), octx = ov.getContext("2d");
 let landmarker = null, lastVideoTime = -1;
 const MP_VER = "0.10.14";
 const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`;
 const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`;
-const MP_MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const MP_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 
 function camStatus(cls, text){ dot("dCam", cls); $("sCam").textContent = "מצלמה: " + text; $("camMsg").textContent = cls === "ok" ? "" : text; }
 async function startCamera(){
@@ -573,17 +577,17 @@ async function startCamera(){
     video.srcObject = stream; await video.play();
     ov.width = video.videoWidth || 640; ov.height = video.videoHeight || 480;
   } catch (e) { camStatus("bad", "אין גישה למצלמה — אשרו בדפדפן (סמל המצלמה בשורת הכתובת)"); log("מצלמה:", e.message); return; }
-  camStatus("warn", "טוענים זיהוי ידיים…");
+  camStatus("warn", "טוענים זיהוי תנועה…");
   try {
-    const { FilesetResolver, HandLandmarker } = await import(MP_URL);
+    const { FilesetResolver, PoseLandmarker } = await import(MP_URL);
     const fs = await FilesetResolver.forVisionTasks(MP_WASM);
-    const opts = (delegate) => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate }, runningMode: "VIDEO", numHands: 2,
-      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-    try { landmarker = await HandLandmarker.createFromOptions(fs, opts("GPU")); }
-    catch (e) { log("GPU לא זמין, עוברים ל-CPU"); landmarker = await HandLandmarker.createFromOptions(fs, opts("CPU")); }
+    const opts = (delegate) => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate }, runningMode: "VIDEO", numPoses: 1,
+      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { landmarker = await PoseLandmarker.createFromOptions(fs, opts("GPU")); }
+    catch (e) { log("GPU לא זמין, עוברים ל-CPU"); landmarker = await PoseLandmarker.createFromOptions(fs, opts("CPU")); }
     camStatus("ok", "מוכנה");
-    log("זיהוי ידיים מוכן");
-  } catch (e) { camStatus("bad", "זיהוי הידיים לא נטען (אינטרנט?)"); log("MediaPipe:", e.message); return; }
+    log("זיהוי תנועה מוכן");
+  } catch (e) { camStatus("bad", "זיהוי התנועה לא נטען (אינטרנט?)"); log("MediaPipe:", e.message); return; }
   requestAnimationFrame(visionLoop);
 }
 
@@ -598,29 +602,74 @@ function visionLoop(){
   const now = performance.now();
   let res;
   try { res = landmarker.detectForVideo(video, now); } catch (e) { return; }
-  const hands = res.landmarks || [];
-  processHands(hands, now);
-  drawHands(hands);
+  const lm = (res.landmarks && res.landmarks[0]) || null;
+  const body = readBody(lm);
+  processBody(body, now);
+  drawScene(body);
 }
 
-function handPoint(lm){
-  const ids = [0, 5, 9, 13, 17]; let x = 0, y = 0;
-  for (const i of ids){ x += lm[i].x; y += lm[i].y; }
-  return { x: x / ids.length, y: y / ids.length };
+/* קריאת השלד: נקודות ביחידות של "גובה תמונה" (x מתוקן ליחס הרוחב) */
+function readBody(lm){
+  if (!lm) return null;
+  const AR = (ov.width || 640) / (ov.height || 480);
+  const P = (i) => (lm[i] && (lm[i].visibility ?? 1) > 0.5) ? { x: lm[i].x * AR, y: lm[i].y } : null;
+  const b = { sL: P(11), sR: P(12), eL: P(13), eR: P(14), wL: P(15), wR: P(16), AR };
+  if (!b.wL && !b.wR) return null;
+  const d = (a, c) => Math.hypot(a.x - c.x, a.y - c.y);
+  b.shoulderW = (b.sL && b.sR) ? Math.max(0.08, d(b.sL, b.sR)) : 0.25;
+  b.both = !!(b.wL && b.wR);
+  b.gap = b.both ? d(b.wL, b.wR) / b.shoulderW : 99;      // מרחק בין הידיים, ביחידות של רוחב כתפיים
+  b.together = b.both && b.gap < tune.togetherDist;
+  b.y = Math.min(b.wL ? b.wL.y : 9, b.wR ? b.wR.y : 9);   // היד הגבוהה = הפטיש
+  return b;
 }
 
-function drawHands(hands){
-  octx.clearRect(0, 0, ov.width, ov.height);
+/* ---------- ציור: שלד הידיים + פטיש בתוך הידיים ---------- */
+let lastHammer = null;
+function hammerPose(b){
   const W = ov.width, H = ov.height;
-  octx.fillStyle = "#f2c14e";
-  for (const lm of hands) for (const p of lm){ octx.beginPath(); octx.arc(p.x * W, p.y * H, 4, 0, 7); octx.fill(); }
-  if (hands.length && malletImg.complete){
-    const pts = hands.map(handPoint);
-    const mx = pts.reduce((s, p) => s + p.x, 0) / pts.length * W;
-    const my = pts.reduce((s, p) => s + p.y, 0) / pts.length * H;
-    const ang = Math.max(-1, Math.min(1, lastV * 0.5));
-    octx.save(); octx.translate(mx, my); octx.rotate(ang);
-    const s = H * 0.5; octx.drawImage(malletImg, -s * 0.33, -s * 0.95, s * 0.67, s); octx.restore();
+  const px = (p) => ({ x: p.x / b.AR * W, y: p.y * H });
+  let grip, dir = { x: 0, y: -1 }, fore = 0.16;
+  const armDir = (w, e) => { if (!w || !e) return null; const dx = (w.x - e.x), dy = (w.y - e.y), n = Math.hypot(dx, dy) || 1; fore = Math.max(fore, n); return { x: dx / n, y: dy / n }; };
+  if (b.together){
+    grip = { x: (b.wL.x + b.wR.x) / 2, y: (b.wL.y + b.wR.y) / 2 };
+    const a = armDir(b.wL, b.eL), c = armDir(b.wR, b.eR);
+    if (a && c) dir = { x: a.x + c.x, y: a.y + c.y }; else dir = a || c || dir;
+  } else {
+    const useL = b.wL && (!b.wR || b.wL.y <= b.wR.y);
+    grip = useL ? b.wL : b.wR;
+    dir = armDir(grip, useL ? b.eL : b.eR) || dir;
+  }
+  const n = Math.hypot(dir.x, dir.y) || 1; dir = { x: dir.x / n, y: dir.y / n };
+  const g = px(grip);
+  const lenPx = Math.max(0.2, fore * 1.15) * H;              // ידית באורך ~אמה
+  return { x: g.x, y: g.y, angle: Math.atan2(dir.x, -dir.y), k: lenPx / 212 };
+}
+function drawMallet(h, alpha){
+  if (!malletImg.complete) return;
+  octx.save(); octx.globalAlpha = alpha;
+  octx.translate(h.x, h.y); octx.rotate(h.angle);
+  octx.drawImage(malletImg, -110 * h.k, -280 * h.k, 220 * h.k, 330 * h.k);   // נקודת האחיזה (280) בידיים
+  octx.restore();
+}
+function drawScene(b){
+  const W = ov.width, H = ov.height;
+  octx.clearRect(0, 0, W, H);
+  if (b){
+    const px = (p) => [p.x / b.AR * W, p.y * H];
+    octx.strokeStyle = "rgba(242,193,78,.85)"; octx.lineWidth = 5; octx.lineCap = "round";
+    for (const [s, e, w] of [[b.sL, b.eL, b.wL], [b.sR, b.eR, b.wR]]){
+      const pts = [s, e, w].filter(Boolean).map(px);
+      if (pts.length < 2) continue;
+      octx.beginPath(); octx.moveTo(...pts[0]); for (const p of pts.slice(1)) octx.lineTo(...p); octx.stroke();
+    }
+    octx.fillStyle = b.together ? "#3ccf6e" : "#f2c14e";
+    for (const w of [b.wL, b.wR]) if (w){ const [x, y] = px(w); octx.beginPath(); octx.arc(x, y, 9, 0, 7); octx.fill(); }
+    lastHammer = hammerPose(b);
+    drawMallet(lastHammer, 1);
+  } else {
+    // לא רואים ידיים: הפטיש נשאר במקום האחרון (או עומד באמצע למטה)
+    drawMallet(lastHammer || { x: W / 2, y: H * 0.92, angle: 0, k: H * 0.45 / 212 }, 0.55);
   }
 }
 
@@ -630,7 +679,7 @@ function resetSwing(){ hist = []; swing = { phase: "idle", anchor: null, top: 0,
 resetSwing();
 
 function velocity(now, getY){
-  // מהירות לאורך ~120ms אחרונים (חיובי = יורד)
+  // מהירות לאורך ~100ms אחרונים (חיובי = יורד)
   const cur = hist[hist.length - 1];
   for (let i = hist.length - 2; i >= 0; i--){
     const e = hist[i];
@@ -643,22 +692,27 @@ function velocity(now, getY){
   return null;
 }
 
-function processHands(hands, now){
-  const pts = hands.map(handPoint).sort((a, b) => a.x - b.x);
-  $("handsTag").textContent = pts.length >= 2 ? "🙌 2" : pts.length === 1 ? "✋ 1" : "✋ 0";
-  if (!pts.length){
+let lastTagAt = 0;
+function processBody(b, now){
+  if (now - lastTagAt > 150){
+    lastTagAt = now;
+    $("handsTag").textContent = !b ? "לא רואים ידיים" : b.together ? "🙌 שתי ידיים יחד" : b.both ? "✋ ✋ ידיים נפרדות" : "✋ יד אחת";
+    $("handsTag").style.background = b && b.together ? "rgba(30,140,70,.8)" : "rgba(0,0,0,.6)";
+    if ($("panel").classList.contains("open") && b)
+      $("live").textContent = `עכשיו: ${b.together ? "ביחד" : b.both ? "נפרדות" : "יד אחת"} · מרחק בין הידיים ${b.both ? b.gap.toFixed(2) : "–"} (ביחד מתחת ל-${tune.togetherDist})`;
+  }
+  if (!b){
     if (swing.phase !== "idle" && now - (hist.length ? hist[hist.length - 1].t : 0) > 1200) resetSwing();
     return;
   }
   lastHandsAt = now;
-  const y = pts.reduce((s, p) => s + p.y, 0) / pts.length;
-  hist.push({ t: now, y, n: pts.length, ys: pts.map(p => p.y) });
+  const y = b.y;
+  hist.push({ t: now, y, yL: b.wL ? b.wL.y : null, yR: b.wR ? b.wR.y : null, tog: b.together });
   while (hist.length && now - hist[0].t > 700) hist.shift();
 
   const v = velocity(now, e => e.y) ?? 0;
   lastV = v;
-  const vA = velocity(now, e => e.n === 2 ? e.ys[0] : null);
-  const vB = velocity(now, e => e.n === 2 ? e.ys[1] : null);
+  const vL = velocity(now, e => e.yL), vR = velocity(now, e => e.yR);
   const s = swing;
 
   switch (s.phase){
@@ -675,7 +729,8 @@ function processHands(hands, now){
       s.peak = Math.max(s.peak, v);
       if (v > 0.3){
         s.moving++;
-        if (vA != null && vB != null && vA > 0.35 * v && vB > 0.35 * v) s.together++;
+        // שתי ידיים = צמודות + שתיהן יורדות יחד
+        if (b.together && vL != null && vR != null && vL > 0.5 * v && vR > 0.5 * v) s.together++;
       }
       const dropped = y - s.top;
       if (dropped >= tune.downDist && (v < 0.3 * s.peak || now - s.tTop > 1000)){
@@ -814,7 +869,7 @@ $("bStart").onclick = () => {
 };
 if (location.protocol === "file:") $("startNote").textContent = "שימו לב: פתחתם מקובץ. המצלמה וה-USB עובדים רק מכתובת https (GitHub Pages).";
 newSession();
-window.__striker = { processHands, startGame, get state(){ return state; } }; // לבדיקות
+window.__striker = { processBody, readBody, drawScene, startGame, get state(){ return state; } }; // לבדיקות
 </script>
 </body>
 </html>

@@ -31,8 +31,8 @@
     padding:4.5vw 9vw;box-shadow:0 1.6vw 0 var(--gold-d),0 3vw 6vw rgba(0,0,0,.4);cursor:pointer}
   button.big:active{transform:translateY(1.2vw);box-shadow:0 .4vw 0 var(--gold-d)}
   .art{width:62vw;max-width:340px}
-  .mallet{width:58vw;max-width:300px;transform-origin:50% 92%}
-  .mallet.idle{animation:sway 1.6s ease-in-out infinite}
+  .mallet{width:58vw;max-width:300px;transform-origin:50% 100%}
+  .mallet.idle{animation:bob 1.4s ease-in-out infinite}
   .mallet.slam{animation:slam .35s ease-in}
   #hitNum{font-size:16vw;color:#fff;text-shadow:0 1vw 0 var(--red-d);height:18vw;line-height:18vw}
   #hitNum.pop{animation:pop .5s ease-out}
@@ -45,8 +45,8 @@
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
   #demoBar{position:fixed;bottom:0;left:0;right:0;display:none;gap:2vw;justify-content:center;padding:2vw;background:#0008;z-index:9}
   #demoBar button{font:600 3.6vw Rubik;border:0;border-radius:2vw;padding:2vw 3vw}
-  @keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
-  @keyframes slam{0%{transform:rotate(-35deg)}70%{transform:rotate(25deg) scale(1.05)}100%{transform:rotate(0)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3vw)}}
+  @keyframes slam{0%{transform:translateY(-8vw)}60%{transform:translateY(5vw) scaleY(.9)}100%{transform:translateY(0)}}
   @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
   @keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-2vw) scale(1.06)}}
   @keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
