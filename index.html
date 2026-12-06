@@ -1,97 +1,104 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מבחן הכוח — מסך המשחק</title>
+<title>Test Your Strength</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Secular+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Fredoka:wght@500;600;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --red:#c8141f; --red-d:#7a0710; --gold:#f2c14e; --gold-d:#a87a12; --cream:#fff4dc;
-    --ink:#1b0a0c; --ok:#3ccf6e; --warn:#ffb020; --bad:#ff4d4d;
+    --night:#16213e; --night-2:#0f1830; --red:#c8202a; --red-d:#7e1018;
+    --gold:#f5c344; --gold-d:#a8761a; --bulb:#ffe7a0; --cream:#fff3da;
+    --ok:#3ccf6e; --warn:#ffb020; --bad:#ff4d4d;
+    --display:"Rye", "Rockwell Extra Bold", "Georgia", serif;
+    --body:"Fredoka", "Trebuchet MS", system-ui, sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden}
-  body{
-    font-family:Rubik, system-ui, sans-serif; color:var(--cream);
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(255,210,120,.25), transparent 60%),
-      repeating-linear-gradient(90deg, #8e0c16 0 6vw, #6d0911 6vw 12vw);
-  }
-  body::after{ /* vignette */
-    content:"";position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55));
-  }
-  .display{font-family:"Secular One", Rubik, sans-serif}
+  body{font-family:var(--body); font-weight:500; color:var(--cream);
+    background:#efe6d6 url(assets/sunburst.jpg) 22% 50%/cover no-repeat}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 22% 50%, transparent 35%, rgba(60,8,12,.45) 100%)}
+  .display{font-family:var(--display);font-weight:400}
 
   /* ---------- layout ---------- */
-  #stage{position:fixed;inset:0;display:grid;grid-template-columns:minmax(220px,30vw) 1fr;align-items:center}
-  #towerWrap{height:100vh;display:flex;align-items:center;justify-content:center;padding:2vh 0}
-  #towerWrap svg{height:96vh;width:auto;filter:drop-shadow(0 1.5vh 2vh rgba(0,0,0,.5))}
-  #main{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center}
-  .panel{display:none;flex-direction:column;align-items:center;gap:2.2vh;width:100%}
+  #stage{position:fixed;inset:0;display:grid;grid-template-columns:minmax(260px,38vw) 1fr;align-items:center}
+  #towerWrap{height:100vh;display:flex;align-items:center;justify-content:center}
+  #towerWrap svg{height:94vh;width:auto;filter:drop-shadow(0 2vh 3vh rgba(0,0,0,.55))}
+  #main{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw 3vh 1vw;text-align:center}
+  .panel{display:none;flex-direction:column;align-items:center;gap:2.2vh;position:relative;
+    background:var(--night);border-radius:3vh;padding:4.4vh 4.4vw;max-width:56vw;
+    box-shadow:0 0 0 .7vh var(--gold), 0 0 0 1.3vh var(--red-d), 0 3vh 6vh rgba(40,5,8,.55)}
+  .panel::before{content:"";position:absolute;inset:1.4vh;border:.8vh dotted var(--bulb);border-radius:2.2vh;pointer-events:none;opacity:.85}
   .panel.on{display:flex}
 
   /* ---------- QR screen ---------- */
-  h1.title{
-    margin:0;font-size:min(11vh,8vw);line-height:1;color:var(--gold);
-    text-shadow:0 .5vh 0 var(--red-d), 0 1vh 2vh rgba(0,0,0,.5);
-    letter-spacing:.02em;
-  }
-  .sub{font-size:min(3.6vh,2.6vw);margin:0;opacity:.95}
-  #qrFrame{
-    background:var(--cream);border-radius:3vh;padding:2.4vh;
-    box-shadow:0 0 0 1vh var(--gold), 0 0 0 1.6vh var(--red-d), 0 3vh 5vh rgba(0,0,0,.5);
-    position:relative;
-  }
-  #qr{width:min(42vh,32vw);height:min(42vh,32vw);display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:2vh;word-break:break-all}
+  h1.title{margin:0;font-size:min(10.5vh,6.6vw);line-height:.95;color:var(--gold);letter-spacing:.01em;
+    text-shadow:0 .5vh 0 var(--red-d), 0 1.2vh 2.4vh rgba(0,0,0,.45)}
+  .sub{font-size:min(3.4vh,2.3vw);margin:0;color:var(--bulb)}
+  /* the ticket */
+  #ticket{display:flex;align-items:stretch;background:var(--cream);color:var(--red-d);border-radius:1.6vh;
+    box-shadow:0 1.6vh 3vh rgba(0,0,0,.45);position:relative;transform:rotate(-1.5deg);margin-top:.6vh;
+    -webkit-mask:radial-gradient(circle 2.2vh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,
+                 radial-gradient(circle 2.2vh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;
+            mask:radial-gradient(circle 2.2vh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,
+                 radial-gradient(circle 2.2vh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+  #stub{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--display);font-size:min(3.4vh,2.2vw);
+    padding:2.4vh 1.6vh;border-left:.35vh dashed rgba(126,16,24,.45);display:flex;align-items:center;justify-content:center;
+    background:var(--red);color:var(--cream);border-radius:0 1.6vh 1.6vh 0}
+  #ticketBody{padding:2.6vh 3vh 2.2vh;display:flex;flex-direction:column;align-items:center;gap:1.2vh}
+  #qr{width:min(33vh,24vw);height:min(33vh,24vw);display:flex;align-items:center;justify-content:center;color:var(--night);font-size:1.8vh;word-break:break-all}
   #qr svg{width:100%;height:100%;display:block}
-  .scan{font-size:min(4.4vh,3vw);font-weight:800;color:var(--gold);margin:1vh 0 0}
-  #qrUrl{font-size:1.6vh;opacity:.55;direction:ltr}
+  .scan{font-family:var(--display);font-size:min(4.4vh,3vw);margin:0;color:var(--red)}
+  .scanSub{margin:0;font-size:min(2.4vh,1.7vw);color:var(--red-d);font-weight:600}
+  #qrUrl{font-size:1.4vh;opacity:.4;font-family:Rubik,sans-serif;margin-top:.6vh}
 
   /* ---------- game screen ---------- */
-  #timer{font-size:min(7vh,5vw);color:var(--gold);text-shadow:0 .4vh 0 var(--red-d)}
+  #timer{font-size:min(9vh,6vw);line-height:1;color:var(--gold);text-shadow:0 .5vh 0 var(--red-d)}
   #timer.low{color:#fff;animation:pulse .5s infinite alternate}
-  #msg{font-size:min(5.5vh,4vw);min-height:7vh;font-weight:800;text-shadow:0 .3vh 1vh rgba(0,0,0,.6)}
+  #msg{font-size:min(5.6vh,3.8vw);min-height:7vh;font-weight:700;color:#fff;text-shadow:0 .4vh 1vh rgba(0,0,0,.6)}
   #msg.pop{animation:pop .35s ease-out}
-  #hint{font-size:min(3.4vh,2.4vw);color:var(--gold);min-height:4vh}
-  #camBox{position:relative;width:min(62vh,46vw);aspect-ratio:4/3;border-radius:2.4vh;overflow:hidden;
-    box-shadow:0 0 0 .8vh var(--gold), 0 2vh 4vh rgba(0,0,0,.5);background:#000}
+  #hint{font-size:min(3.2vh,2.2vw);color:var(--gold);min-height:4vh;font-weight:600}
+  #camBox{position:relative;width:min(60vh,44vw);aspect-ratio:4/3;border-radius:2vh;overflow:hidden;background:#000;
+    border:.9vh solid var(--gold);box-shadow:0 0 0 .5vh var(--red-d), 0 2.4vh 4vh rgba(0,0,0,.5)}
   #cam,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-  #handsTag{position:absolute;top:1.2vh;inset-inline-start:1.2vh;background:rgba(0,0,0,.6);border-radius:99px;padding:.6vh 1.6vh;font-size:2.4vh;font-weight:800}
-  #camMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2vh;font-size:2.4vh;background:rgba(0,0,0,.6)}
+  #handsTag{position:absolute;top:1.2vh;left:1.2vh;background:rgba(15,24,48,.75);border-radius:99px;padding:.6vh 1.6vh;font-size:2.2vh;font-weight:600}
+  #camMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2vh;font-size:2.2vh;background:rgba(15,24,48,.7)}
   #camMsg:empty{display:none}
 
   /* ---------- end screens ---------- */
-  #winPanel .big{font-size:min(16vh,12vw);color:var(--gold);line-height:1;margin:0;text-shadow:0 .7vh 0 var(--red-d),0 0 4vh rgba(255,220,120,.8);animation:bounce .6s ease-in-out infinite alternate}
-  #winPanel .art,#losePanel .art{width:min(36vh,26vw)}
+  .big{font-size:min(15vh,10vw);line-height:1;margin:0;color:var(--gold);text-shadow:0 .7vh 0 var(--red-d),0 0 4vh rgba(255,220,120,.6)}
+  #winPanel .big{animation:bounce .6s ease-in-out infinite alternate}
+  #winPanel .art,#losePanel .art{width:min(34vh,24vw)}
   #winPanel .art{animation:wiggle 1.2s ease-in-out infinite}
-  #losePanel .big{font-size:min(10vh,8vw);color:var(--gold);margin:0}
+  .endLine{font-size:min(4.4vh,3vw);margin:0;font-weight:700;color:#fff}
+  .endSub{font-size:min(2.8vh,2vw);margin:0;color:var(--bulb)}
 
   /* ---------- tower ---------- */
-  .bulb{fill:#ffe9a0}
+  .bulb{fill:var(--bulb)}
   .bulbs .bulb{animation:chase 1.2s infinite}
   .win .bulbs .bulb{animation:flash .18s infinite alternate}
-  #bellG.ring{animation:ring .12s 10 alternate;transform-origin:120px 110px}
-  #puck{filter:drop-shadow(0 0 6px rgba(255,230,140,.9))}
+  .plaque.lit rect{fill:var(--gold)}
+  #bellG.ring{animation:ring .12s 10 alternate;transform-origin:180px 104px}
+  #puck{filter:drop-shadow(0 0 7px rgba(255,230,140,.95))}
 
-  /* ---------- settings ---------- */
+  /* ---------- operator controls (Hebrew, for the staff) ---------- */
   #gear{position:fixed;bottom:1.4vh;left:1.4vh;z-index:30;width:4.4vh;height:4.4vh;border-radius:50%;border:0;
     background:rgba(0,0,0,.35);color:#fff;font-size:2.4vh;cursor:pointer;opacity:.45}
-  #gear:hover{opacity:1}
-  #dots{position:fixed;bottom:2vh;left:7vh;z-index:30;display:flex;gap:1vh;font-size:1.5vh;opacity:.7}
+  #gear:hover,#gear:focus-visible{opacity:1;outline:2px solid var(--gold)}
+  #dots{position:fixed;bottom:2vh;left:7vh;z-index:30;display:flex;gap:1.2vh;font-size:1.5vh;opacity:.7;font-family:Rubik,sans-serif}
   .dot{display:inline-flex;align-items:center;gap:.5vh}
   .dot i{width:1.3vh;height:1.3vh;border-radius:50%;background:#888;display:inline-block}
   .dot.ok i{background:var(--ok)} .dot.warn i{background:var(--warn)} .dot.bad i{background:var(--bad)}
-  #panel{position:fixed;top:0;bottom:0;left:0;width:min(430px,92vw);z-index:40;background:#1d0f12f2;color:#fff;
+  #panel{position:fixed;top:0;bottom:0;left:0;width:min(430px,92vw);z-index:40;background:#141c33f5;color:#fff;font-family:Rubik,sans-serif;
     padding:18px 18px 30px;overflow:auto;transform:translateX(-105%);transition:transform .25s;font-size:14px;direction:rtl;
     box-shadow:0 0 30px rgba(0,0,0,.6)}
   #panel.open{transform:none}
   #panel h2{margin:0 0 10px;font-size:18px}
   #panel h3{margin:18px 0 6px;font-size:15px;color:var(--gold)}
-  #panel button{font:inherit;background:var(--gold);color:var(--ink);border:0;border-radius:8px;padding:7px 12px;margin:3px 0 3px 6px;cursor:pointer;font-weight:600}
+  #panel button{font:inherit;background:var(--gold);color:var(--night);border:0;border-radius:8px;padding:7px 12px;margin:3px 0 3px 6px;cursor:pointer;font-weight:600}
   #panel button.sec{background:#ffffff22;color:#fff}
   #panel .row{display:flex;align-items:center;gap:8px;margin:6px 0}
   #panel label{flex:1}
@@ -102,26 +109,29 @@
   #debug{direction:ltr;text-align:left;font:13px/1.5 ui-monospace,monospace;background:#000a;border-radius:8px;padding:8px}
   .small{font-size:12px;opacity:.7}
 
-  /* ---------- start overlay ---------- */
-  #startOv{position:fixed;inset:0;z-index:50;background:#1d0f12ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;padding:4vh}
-  #startOv button{font:800 3.4vh Rubik,sans-serif;background:var(--gold);color:var(--ink);border:0;border-radius:2vh;padding:2vh 5vh;cursor:pointer;box-shadow:0 .6vh 0 var(--gold-d)}
+  /* ---------- start overlay (staff) ---------- */
+  #startOv{position:fixed;inset:0;z-index:50;background:#0f1830f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;text-align:center;padding:4vh;direction:rtl;font-family:Rubik,sans-serif}
+  #startOv button{font:700 3.2vh var(--body);background:var(--gold);color:var(--night);border:0;border-radius:2vh;padding:2vh 5vh;cursor:pointer;box-shadow:0 .6vh 0 var(--gold-d)}
+  #startOv button:focus-visible{outline:3px solid #fff;outline-offset:4px}
   #startOv p{max-width:60ch;font-size:2.2vh;opacity:.85;margin:0}
 
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:19}
   .shake{animation:shake .45s}
 
-  @keyframes chase{0%,100%{opacity:.35}50%{opacity:1}}
+  @keyframes chase{0%,100%{opacity:.3}50%{opacity:1}}
   @keyframes flash{from{opacity:.2;fill:#fff}to{opacity:1;fill:#ffd23f}}
   @keyframes ring{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
-  @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
   @keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-1.5vh) scale(1.05)}}
   @keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
   @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-1.2vh,.6vh)}40%{transform:translate(1vh,-.8vh)}60%{transform:translate(-.8vh,.4vh)}80%{transform:translate(.6vh,-.4vh)}}
+  @media (prefers-reduced-motion: reduce){ .bulbs .bulb,#winPanel .big,#winPanel .art{animation:none} }
 </style>
 </head>
 <body>
+
 
 <div id="stage">
   <div id="towerWrap"></div>
@@ -129,17 +139,23 @@
 
     <!-- 1. QR -->
     <div class="panel on" id="qrPanel">
-      <h1 class="title display">מבחן הכוח</h1>
-      <p class="sub">יש לך מספיק כוח להגיע עד הפעמון?</p>
-      <div id="qrFrame"><div id="qr">…</div></div>
-      <p class="scan">סרקו עם הטלפון כדי לשחק 📱</p>
-      <div id="qrUrl"></div>
+      <h1 class="title display">Test Your<br>Strength</h1>
+      <p class="sub">Ring the bell. Win the bear.</p>
+      <div id="ticket">
+        <div id="stub">Admit one</div>
+        <div id="ticketBody">
+          <div id="qr">…</div>
+          <p class="scan">Scan to play</p>
+          <p class="scanSub">Your phone becomes the hammer</p>
+          <div id="qrUrl"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 2. game -->
     <div class="panel" id="gamePanel">
       <div id="timer" class="display">40</div>
-      <div id="msg">הרימו את הפטיש... ובום!</div>
+      <div id="msg">Lift the hammer high… and smash it down!</div>
       <div id="camBox">
         <video id="cam" playsinline muted></video>
         <canvas id="overlay"></canvas>
@@ -151,16 +167,17 @@
 
     <!-- 3. win -->
     <div class="panel" id="winPanel">
-      <p class="big display">אלוף!</p>
+      <p class="big display">Champion!</p>
       <div class="art" id="winArt"></div>
-      <p class="sub" style="font-size:min(5vh,3.6vw);font-weight:800">קח את הפרס שלך 🏆</p>
+      <p class="endLine">Claim your prize</p>
     </div>
 
     <!-- 4. lose -->
     <div class="panel" id="losePanel">
-      <p class="big display">כמעט!</p>
+      <p class="big display">So close!</p>
       <div class="art" id="loseArt"></div>
-      <p class="sub">הפעם הפעמון לא צלצל... רוצים לנסות שוב? סרקו שוב את הקוד</p>
+      <p class="endLine">The bell stayed quiet this time.</p>
+      <p class="endSub">Scan the ticket again to have another go.</p>
     </div>
 
   </div>
@@ -170,11 +187,11 @@
 <div id="flash"></div>
 
 <div id="dots">
-  <span class="dot" id="dAbly"><i></i>אינטרנט</span>
-  <span class="dot" id="dUsb"><i></i>מיקרו:ביט</span>
-  <span class="dot" id="dCam"><i></i>מצלמה</span>
+  <span class="dot" id="dAbly"><i></i>Internet</span>
+  <span class="dot" id="dUsb"><i></i>micro:bit</span>
+  <span class="dot" id="dCam"><i></i>Camera</span>
 </div>
-<button id="gear" title="הגדרות (S)">⚙</button>
+<button id="gear" title="הגדרות (S)" aria-label="הגדרות">⚙</button>
 
 <aside id="panel">
   <h2>הגדרות המתקן</h2>
@@ -215,7 +232,7 @@
 </aside>
 
 <div id="startOv">
-  <h1 class="title display">מבחן הכוח</h1>
+  <h1 class="title display" style="direction:ltr">Test Your Strength</h1>
   <p>לחיצה אחת לפני הפתיחה: מפעילה את הצליל, את המצלמה ואת המסך הדולק.</p>
   <button id="bStart">פתיחת המתקן 🎪</button>
   <p class="small" id="startNote"></p>
@@ -268,7 +285,8 @@ showTune();
 /* =====================================================================
    המגדל
    ===================================================================== */
-const RAIL_TOP = 210, RAIL_BOT = 860;
+const RAIL_TOP = 212, RAIL_BOT = 858, RAIL_X = 180;
+const LEVELS = [ [0.2, "Weakling", "L"], [0.4, "Not bad", "R"], [0.6, "Strong", "L"], [0.8, "Mighty", "R"] ];
 function starPath(cx, cy, R, r, n = 8){
   let d = "";
   for (let i = 0; i < n * 2; i++){
@@ -278,69 +296,76 @@ function starPath(cx, cy, R, r, n = 8){
   return d + "Z";
 }
 function buildTower(){
-  const letters = ["מ","ב","ח","ן","","כ","ו","ח"];
-  let badges = "", bulbs = "", text = "";
-  for (let k = 1; k <= 10; k++){
-    const y = RAIL_BOT - (k / 10) * (RAIL_BOT - RAIL_TOP);
-    badges += `<path d="${starPath(188, y, 21, 13)}" fill="url(#tSilver)" stroke="#555" stroke-width="1"/>
-      <circle cx="188" cy="${y}" r="12" fill="#1b1b22"/>
-      <text x="188" y="${y + 4.5}" font-size="${k === 10 ? 10 : 12}" text-anchor="middle" fill="#f2c14e" font-family="Rubik" font-weight="800">${k * 10}</text>`;
-  }
-  letters.forEach((ch, i) => {
-    if (!ch) return;
-    text += `<text x="88" y="${260 + i * 76}" font-size="64" text-anchor="middle" fill="#ffd23f" stroke="#1b0a0c" stroke-width="3" paint-order="stroke" font-family="Secular One, Rubik" >${ch}</text>`;
-  });
+  let bulbs = "", ticks = "", plaques = "";
   let n = 0;
-  for (let y = 190; y <= 880; y += 38){
-    bulbs += `<circle class="bulb" cx="44" cy="${y}" r="5" style="animation-delay:${(n % 4) * -0.3}s"/>`;
-    bulbs += `<circle class="bulb" cx="216" cy="${y}" r="5" style="animation-delay:${((n + 2) % 4) * -0.3}s"/>`;
+  for (let y = 182; y <= 918; y += 36){
+    bulbs += `<circle class="bulb" cx="40" cy="${y}" r="5.5" style="animation-delay:${(n % 4) * -0.3}s"/>`;
+    bulbs += `<circle class="bulb" cx="320" cy="${y}" r="5.5" style="animation-delay:${((n + 2) % 4) * -0.3}s"/>`;
     n++;
   }
+  for (let k = 1; k < 10; k++){
+    const y = RAIL_BOT - (k / 10) * (RAIL_BOT - RAIL_TOP), w = k % 2 ? 7 : 12;
+    ticks += `<line x1="${RAIL_X - 6 - w}" x2="${RAIL_X - 6}" y1="${y}" y2="${y}"/><line x1="${RAIL_X + 6}" x2="${RAIL_X + 6 + w}" y1="${y}" y2="${y}"/>`;
+  }
+  for (const [lv, word, side] of LEVELS){
+    const y = RAIL_BOT - lv * (RAIL_BOT - RAIL_TOP), x0 = side === "L" ? 62 : 198, w = 102;
+    plaques += `<g class="plaque" data-level="${lv}">
+      <rect x="${x0}" y="${y - 19}" width="${w}" height="38" rx="7" fill="#fff3da" stroke="#a8761a" stroke-width="2.5"/>
+      <text x="${x0 + w / 2}" y="${y + 7}" font-size="20" text-anchor="middle" fill="#7e1018" font-family="Rye, Georgia, serif" textLength="${word.length > 6 ? 86 : ''}" lengthAdjust="spacingAndGlyphs">${word}</text></g>`;
+  }
+  plaques = plaques.replace(/ textLength=""/g, "");
   $("towerWrap").innerHTML = `
-<svg id="tower" viewBox="0 0 260 1000" xmlns="http://www.w3.org/2000/svg">
+<svg id="tower" viewBox="0 0 360 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Strength tower with a bell at the top">
   <defs>
-    <linearGradient id="tRed" x1="0" x2="1"><stop offset="0" stop-color="#8a0a12"/><stop offset=".35" stop-color="#e0222d"/><stop offset=".7" stop-color="#c8141f"/><stop offset="1" stop-color="#6d0910"/></linearGradient>
-    <linearGradient id="tGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#e6b23a"/><stop offset="1" stop-color="#9a6e10"/></linearGradient>
-    <linearGradient id="tSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".5" stop-color="#b9b9c2"/><stop offset="1" stop-color="#7d7d88"/></linearGradient>
-    <linearGradient id="tRail" x1="0" x2="1"><stop offset="0" stop-color="#555"/><stop offset=".5" stop-color="#ddd"/><stop offset="1" stop-color="#444"/></linearGradient>
-    <radialGradient id="tBell" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a80"/><stop offset=".6" stop-color="#d81f2a"/><stop offset="1" stop-color="#7a0a10"/></radialGradient>
-    <radialGradient id="tPuck" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#8a6212"/></radialGradient>
+    <linearGradient id="tRed" x1="0" x2="1"><stop offset="0" stop-color="#7e1018"/><stop offset=".3" stop-color="#e0303a"/><stop offset=".7" stop-color="#c8202a"/><stop offset="1" stop-color="#6a0d14"/></linearGradient>
+    <linearGradient id="tGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#f5c344"/><stop offset="1" stop-color="#a8761a"/></linearGradient>
+    <linearGradient id="tSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".5" stop-color="#c2c2cc"/><stop offset="1" stop-color="#80808c"/></linearGradient>
+    <linearGradient id="tRail" x1="0" x2="1"><stop offset="0" stop-color="#666"/><stop offset=".5" stop-color="#eee"/><stop offset="1" stop-color="#555"/></linearGradient>
+    <radialGradient id="tBell" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#fff1b0"/><stop offset=".55" stop-color="#f5c344"/><stop offset="1" stop-color="#8a5e10"/></radialGradient>
+    <radialGradient id="tPuck" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffe7a0"/><stop offset="1" stop-color="#c8202a"/></radialGradient>
   </defs>
   <!-- base -->
-  <rect x="14" y="930" width="232" height="34" rx="6" fill="url(#tRed)" stroke="#4a050b" stroke-width="3"/>
+  <rect x="10" y="940" width="340" height="34" rx="7" fill="url(#tRed)" stroke="#4a0a10" stroke-width="3"/>
+  <rect x="10" y="940" width="340" height="7" rx="3" fill="url(#tGold)"/>
   <!-- column -->
-  <path d="M40 920 V150 Q40 96 130 96 Q220 96 220 150 V920 Z" fill="url(#tRed)" stroke="url(#tGold)" stroke-width="8"/>
+  <path d="M28 932 V172 Q28 120 180 120 Q332 120 332 172 V932 Z" fill="url(#tRed)" stroke="url(#tGold)" stroke-width="8"/>
+  <rect x="56" y="186" width="248" height="728" rx="14" fill="#1a2547" stroke="url(#tGold)" stroke-width="3"/>
   <g class="bulbs">${bulbs}</g>
-  ${text}
   <!-- rail -->
-  <rect x="${RAIL_X - 4}" y="140" width="8" height="${RAIL_BOT - 140 + 20}" fill="url(#tRail)"/>
-  ${badges}
-  <!-- bell + star -->
+  <rect x="${RAIL_X - 4}" y="150" width="8" height="${RAIL_BOT - 150 + 22}" fill="url(#tRail)"/>
+  <g stroke="#f5c344" stroke-width="2.5" opacity=".75">${ticks}</g>
+  ${plaques}
+  <!-- bell -->
   <g id="bellG">
-    <path d="${starPath(RAIL_X, 108, 92, 46, 8)}" fill="url(#tSilver)" stroke="#666" stroke-width="2"/>
-    <circle cx="${RAIL_X}" cy="108" r="36" fill="url(#tBell)" stroke="#4a050b" stroke-width="3"/>
-    <circle cx="${RAIL_X}" cy="108" r="12" fill="#7a0a10"/>
-    <ellipse cx="${RAIL_X - 12}" cy="94" rx="10" ry="6" fill="#fff" opacity=".5"/>
+    <path d="${starPath(RAIL_X, 104, 96, 50, 10)}" fill="url(#tSilver)" stroke="#6a6a74" stroke-width="2"/>
+    <circle cx="${RAIL_X}" cy="104" r="40" fill="url(#tBell)" stroke="#6b4a0c" stroke-width="3"/>
+    <circle cx="${RAIL_X}" cy="104" r="11" fill="#8a5e10"/>
+    <ellipse cx="${RAIL_X - 14}" cy="88" rx="11" ry="6" fill="#fff" opacity=".6"/>
+  </g>
+  <!-- champion ribbon -->
+  <g class="plaque" data-level="1">
+    <path d="M96 150 h168 l-12 15 l12 15 h-168 l12 -15 z" fill="#c8202a" stroke="#f5c344" stroke-width="2.5"/>
+    <text x="${RAIL_X}" y="173" font-size="21" text-anchor="middle" fill="#fff3da" font-family="Rye, Georgia, serif">Champion</text>
   </g>
   <!-- strike pad -->
-  <rect x="${RAIL_X - 34}" y="872" width="68" height="58" rx="6" fill="url(#tRed)" stroke="#4a050b" stroke-width="3"/>
-  <ellipse cx="${RAIL_X}" cy="872" rx="34" ry="9" fill="#2a2a30"/>
-  <rect x="${RAIL_X - 6}" y="852" width="12" height="20" fill="url(#tSilver)"/>
+  <rect x="${RAIL_X - 36}" y="878" width="72" height="56" rx="7" fill="url(#tRed)" stroke="#4a0a10" stroke-width="3"/>
+  <ellipse cx="${RAIL_X}" cy="878" rx="36" ry="9" fill="#2a2a30"/>
+  <rect x="${RAIL_X - 6}" y="858" width="12" height="20" fill="url(#tSilver)"/>
   <!-- puck -->
-  <g id="puck"><circle cx="${RAIL_X}" cy="0" r="17" fill="url(#tPuck)" stroke="#6b4a0c" stroke-width="2"/><circle cx="${RAIL_X - 5}" cy="-5" r="5" fill="#fff" opacity=".8"/></g>
-  <!-- height label -->
-  <text id="hLabel" x="${RAIL_X}" y="0" font-size="30" text-anchor="middle" fill="#fff" stroke="#1b0a0c" stroke-width="5" paint-order="stroke" font-family="Rubik" font-weight="800" opacity="0"></text>
+  <g id="puck"><circle cx="${RAIL_X}" cy="0" r="19" fill="url(#tPuck)" stroke="#7e1018" stroke-width="2.5"/><circle cx="${RAIL_X - 6}" cy="-6" r="5" fill="#fff" opacity=".85"/></g>
+  <text id="hLabel" x="${RAIL_X}" y="0" font-size="40" text-anchor="middle" fill="#fff" stroke="#16213e" stroke-width="7" paint-order="stroke" font-family="Rye, Georgia, serif" opacity="0"></text>
 </svg>`;
   setPuck(0);
 }
-// התאמה: הכוכבים עם המספרים בצד ימין של המסילה
+function lightPlaques(h){
+  document.querySelectorAll("#tower .plaque").forEach(p => p.classList.toggle("lit", +p.dataset.level <= h + 0.001));
+}
 function puckY(h){ return RAIL_BOT - h * (RAIL_BOT - RAIL_TOP); }
 let puckH = 0;
 function setPuck(h){
   puckH = h;
   const p = $("puck"); if (p) p.setAttribute("transform", `translate(0 ${puckY(h)})`);
 }
-const RAIL_X = 140;
 buildTower();
 
 /* אנימציה של הכדור: עולה, מחכה רגע, יורד */
@@ -362,8 +387,10 @@ function launchPuck(h, win){
         if (!rung){
           rung = true;
           label.textContent = win ? "100" : Math.round(h * 100);
-          label.setAttribute("y", puckY(h) + 8);
-          label.setAttribute("x", RAIL_X - 62);
+          label.setAttribute("y", Math.max(250, puckY(h) - 32));
+          label.setAttribute("x", RAIL_X);
+          lightPlaques(h);
+          setTimeout(() => { if (!win) lightPlaques(-1); }, 1300);
           label.style.transition = "none"; label.style.opacity = 1;
           setTimeout(() => { label.style.transition = "opacity .6s"; label.style.opacity = 0; }, 900);
           resolve();
@@ -427,7 +454,7 @@ const cv = $("confetti"), cx2 = cv.getContext("2d");
 let parts = [], confAnim = 0;
 function confetti(){
   cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ["#f2c14e", "#ffffff", "#d81f2a", "#ffe9a0", "#3ccf6e", "#58b4ff"];
+  const cols = ["#f5c344", "#fff3da", "#c8202a", "#ffe7a0", "#58b4ff"];
   for (let i = 0; i < 260; i++) parts.push({
     x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6,
     vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 5, r: 5 + Math.random() * 8,
@@ -475,14 +502,14 @@ function renderQR(){
   $("qrUrl").textContent = url;
   const box = $("qr");
   try { box.innerHTML = FairQR.svg(url, "#1b0a0c"); }
-  catch (e) { box.textContent = "הכתובת ארוכה מדי ל-QR: " + url; log("QR:", e.message); }
+  catch (e) { box.textContent = "Address too long for a QR code: " + url; log("QR:", e.message); }
 }
 function newSession(){
   sid = Math.random().toString(36).slice(2, 8);
   player = null; state = "qr"; busyAnim = false;
   cancelAnimationFrame(puckAnim);
   document.body.classList.remove("win"); $("tower").classList.remove("win");
-  setPuck(0); renderQR(); show("qrPanel");
+  setPuck(0); lightPlaques(-1); renderQR(); show("qrPanel");
   log("QR חדש, משחק", sid);
 }
 function startGame(p){
@@ -490,7 +517,7 @@ function startGame(p){
   lastHandsAt = performance.now();
   resetSwing();
   show("gamePanel");
-  setMsg("הרימו את הפטיש... ובום! 🔨", "");
+  setMsg("Lift the hammer high… and smash it down!", "");
   comm.publish("start", { s: sid, p });
   audio(); tone(660, actx ? actx.currentTime : 0, .15, "square", .08);
   log("שחקן הצטרף:", p);
@@ -526,7 +553,7 @@ setInterval(() => {
 }, 200);
 
 /* מכה! */
-const ONE_HAND_MSGS = ["חזק! 💪", "יפה! עוד!", "כמעט שם...", "עוד קצת כוח!", "וואו! אבל לא עד הסוף..."];
+const ONE_HAND_MSGS = ["Strong!", "Nice swing! Again!", "Not quite there…", "More power!", "Wow… but not all the way."];
 async function strike(speed, ratio){
   if (state !== "playing" || busyAnim) return;
   const two = ratio >= tune.twoRatio;
@@ -549,11 +576,11 @@ async function strike(speed, ratio){
   await launchPuck(h, win);
   busyAnim = false;
   if (win) { endGame(true); return; }
-  if (two) setMsg(h > .8 ? "כמעט!!! מהר יותר! ⚡" : "יפה! עכשיו חזק ומהר יותר!", "");
+  if (two) setMsg(h > .8 ? "So close! Faster!" : "That's it! Now harder and faster!", "");
   else {
     oneHandHits++;
     setMsg(ONE_HAND_MSGS[Math.min(oneHandHits - 1, ONE_HAND_MSGS.length - 1)],
-      oneHandHits >= 3 ? "רמז: אולי צריך שתי ידיים על הפטיש? 🙌" : "");
+      oneHandHits >= 3 ? "Hint: a real hammer takes two hands." : "");
   }
 }
 
@@ -696,7 +723,7 @@ let lastTagAt = 0;
 function processBody(b, now){
   if (now - lastTagAt > 150){
     lastTagAt = now;
-    $("handsTag").textContent = !b ? "לא רואים ידיים" : b.together ? "🙌 שתי ידיים יחד" : b.both ? "✋ ✋ ידיים נפרדות" : "✋ יד אחת";
+    $("handsTag").textContent = !b ? "Step into view" : b.together ? "🙌 Two hands" : b.both ? "✋ ✋ Hands apart" : "✋ One hand";
     $("handsTag").style.background = b && b.together ? "rgba(30,140,70,.8)" : "rgba(0,0,0,.6)";
     if ($("panel").classList.contains("open") && b)
       $("live").textContent = `עכשיו: ${b.together ? "ביחד" : b.both ? "נפרדות" : "יד אחת"} · מרחק בין הידיים ${b.both ? b.gap.toFixed(2) : "–"} (ביחד מתחת ל-${tune.togetherDist})`;

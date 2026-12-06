@@ -1,50 +1,52 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#7a0710">
-<title>מבחן הכוח 🔨</title>
+<meta name="theme-color" content="#c8202a">
+<title>Test Your Strength</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Secular+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--red:#c8141f;--red-d:#7a0710;--gold:#f2c14e;--gold-d:#a87a12;--cream:#fff4dc;--ink:#1b0a0c}
+  :root{--night:#16213e;--night-2:#0f1830;--red:#c8202a;--red-d:#7e1018;--gold:#f5c344;--gold-d:#a8761a;--bulb:#ffe7a0;--cream:#fff3da;
+    --display:"Rye","Rockwell Extra Bold",Georgia,serif;--body:"Fredoka","Trebuchet MS",system-ui,sans-serif}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-  body{
-    font-family:Rubik,system-ui,sans-serif;color:var(--cream);text-align:center;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(255,210,120,.3), transparent 60%),
-      repeating-linear-gradient(90deg,#8e0c16 0 13vw,#6d0911 13vw 26vw);
-    user-select:none;-webkit-user-select:none;
-  }
-  .display{font-family:"Secular One",Rubik,sans-serif}
-  .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;
-    padding:max(4vh,env(safe-area-inset-top)) 7vw max(4vh,env(safe-area-inset-bottom))}
+  body{font-family:var(--body);font-weight:500;color:var(--cream);text-align:center;user-select:none;-webkit-user-select:none;
+    background:#efe6d6 url(../assets/sunburst.jpg) 50% 50%/cover no-repeat}
+  .display{font-family:var(--display);font-weight:400}
+  .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;isolation:isolate;
+    padding:calc(7vh + env(safe-area-inset-top)) 12vw calc(7vh + env(safe-area-inset-bottom))}
+  .scr::before{content:"";position:absolute;z-index:-1;inset:calc(3vh + env(safe-area-inset-top)) 5vw calc(3vh + env(safe-area-inset-bottom));
+    background:var(--night);border-radius:6vw;box-shadow:0 0 0 1.4vw var(--gold),0 0 0 2.6vw var(--red-d),0 4vw 8vw rgba(40,5,8,.5)}
+  .scr::after{content:"";position:absolute;z-index:-1;inset:calc(3vh + env(safe-area-inset-top) + 2.6vw) calc(5vw + 2.6vw) calc(3vh + env(safe-area-inset-bottom) + 2.6vw);
+    border:1.6vw dotted var(--bulb);border-radius:4.4vw;opacity:.85}
   .scr.on{display:flex}
-  h1{margin:0;font-size:13vw;line-height:1;color:var(--gold);text-shadow:0 1vw 0 var(--red-d),0 2vw 4vw rgba(0,0,0,.5)}
-  h2{margin:0;font-size:8vw;color:var(--gold);line-height:1.1}
-  p{margin:0;font-size:5vw;line-height:1.35}
-  .small{font-size:3.6vw;opacity:.75}
-  button.big{font:800 6.5vw Rubik,sans-serif;background:var(--gold);color:var(--ink);border:0;border-radius:5vw;
-    padding:4.5vw 9vw;box-shadow:0 1.6vw 0 var(--gold-d),0 3vw 6vw rgba(0,0,0,.4);cursor:pointer}
+  h1{margin:0;font-size:11.5vw;line-height:.95;color:var(--gold);text-shadow:0 1vw 0 var(--red-d),0 2vw 4vw rgba(0,0,0,.45)}
+  h2{margin:0;font-size:9vw;color:var(--gold);line-height:1.05;text-shadow:0 .8vw 0 var(--red-d)}
+  p{margin:0;font-size:5vw;line-height:1.35;max-width:32ch}
+  .small{font-size:4vw;color:var(--bulb)}
+  button.big{font:700 6.4vw var(--body);background:var(--gold);color:var(--red-d);border:0;border-radius:99px;
+    padding:4vw 10vw;box-shadow:0 1.6vw 0 var(--gold-d),0 3vw 6vw rgba(0,0,0,.4);cursor:pointer}
   button.big:active{transform:translateY(1.2vw);box-shadow:0 .4vw 0 var(--gold-d)}
-  .art{width:62vw;max-width:340px}
-  .mallet{width:58vw;max-width:300px;transform-origin:50% 100%}
+  button.big:focus-visible{outline:3px solid #fff;outline-offset:4px}
+  .art{width:60vw;max-width:320px}
+  .mallet{width:52vw;max-width:280px;transform-origin:50% 100%}
   .mallet.idle{animation:bob 1.4s ease-in-out infinite}
   .mallet.slam{animation:slam .35s ease-in}
-  #hitNum{font-size:16vw;color:#fff;text-shadow:0 1vw 0 var(--red-d);height:18vw;line-height:18vw}
+  #hitNum{font-family:var(--display);font-size:17vw;color:#fff;text-shadow:0 1vw 0 var(--red-d);height:18vw;line-height:18vw}
   #hitNum.pop{animation:pop .5s ease-out}
-  #meter{width:70vw;height:4vw;border-radius:99px;background:#0005;overflow:hidden;box-shadow:inset 0 0 0 .6vw #0006}
-  #meterFill{height:100%;width:0;background:linear-gradient(90deg,#f2c14e,#ff5a4f);transition:width .4s}
-  #winScr h1{font-size:20vw;animation:bounce .6s ease-in-out infinite alternate}
+  #hitWord{font-family:var(--display);font-size:6.5vw;color:var(--gold);min-height:8vw}
+  #meter{width:72vw;height:4.4vw;border-radius:99px;background:#0006;overflow:hidden;box-shadow:inset 0 0 0 .6vw #0006}
+  #meterFill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .4s}
+  #winScr h1{font-size:13vw;animation:bounce .6s ease-in-out infinite alternate}
   #winScr .art{animation:wiggle 1.2s ease-in-out infinite}
   .shake{animation:shake .5s 3}
   .spinner{width:12vw;height:12vw;border-radius:50%;border:1.6vw solid #fff3;border-top-color:var(--gold);animation:spin 1s linear infinite}
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
   #demoBar{position:fixed;bottom:0;left:0;right:0;display:none;gap:2vw;justify-content:center;padding:2vw;background:#0008;z-index:9}
-  #demoBar button{font:600 3.6vw Rubik;border:0;border-radius:2vw;padding:2vw 3vw}
+  #demoBar button{font:600 3.6vw var(--body);border:0;border-radius:2vw;padding:2vw 3vw}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3vw)}}
   @keyframes slam{0%{transform:translateY(-8vw)}60%{transform:translateY(5vw) scaleY(.9)}100%{transform:translateY(0)}}
   @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
@@ -52,64 +54,59 @@
   @keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
   @keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-3vw,1vw)}40%{transform:translate(3vw,-1vw)}60%{transform:translate(-2vw,1vw)}80%{transform:translate(2vw,0)}}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.mallet.idle,#winScr h1,#winScr .art{animation:none}}
 </style>
 </head>
 <body>
 
-<!-- פתיחה -->
 <section class="scr" id="introScr">
-  <h1 class="display">מבחן הכוח</h1>
+  <h1 class="display">Test Your<br>Strength</h1>
   <div class="mallet idle" id="introMallet"></div>
-  <p>הטלפון שלך הוא הפטיש!<br>עמדו מול המסך הגדול.</p>
-  <button class="big" id="bJoin">אני מוכן/ה! 🔨</button>
-  <p class="small">החזיקו את הטלפון חזק 🙂</p>
+  <p>Your phone is the hammer.<br>Face the big screen, then tap below.</p>
+  <button class="big" id="bJoin">I'm ready</button>
+  <p class="small">Hold on tight.</p>
 </section>
 
-<!-- אין קוד בכתובת -->
 <section class="scr" id="noCodeScr">
-  <h1 class="display">מבחן הכוח</h1>
-  <p>סרקו את הקוד שעל המסך הגדול כדי לשחק 📷</p>
+  <h1 class="display">Test Your<br>Strength</h1>
+  <p>Scan the ticket on the big screen to play.</p>
 </section>
 
-<!-- מתחברים -->
 <section class="scr" id="waitScr">
   <div class="spinner"></div>
-  <p>מתחברים למתקן…</p>
+  <p>Stepping up to the tower…</p>
 </section>
 
-<!-- משחק -->
 <section class="scr" id="playScr">
-  <h2 class="display">הרימו... ובום!</h2>
+  <h2 class="display">Lift it high…<br>bring it down hard!</h2>
   <div class="mallet idle" id="playMallet"></div>
   <div id="hitNum"></div>
+  <div id="hitWord"></div>
   <div id="meter"><div id="meterFill"></div></div>
-  <p class="small">הסתכלו על המסך הגדול 👀</p>
+  <p class="small">Watch the tower on the big screen.</p>
 </section>
 
-<!-- ניצחון -->
 <section class="scr" id="winScr">
-  <h1 class="display">אלוף!</h1>
+  <h1 class="display">Champion!</h1>
   <div class="art" id="bearArt"></div>
-  <h2>קח את הפרס שלך 🏆</h2>
+  <h2>Claim your prize</h2>
 </section>
 
-<!-- כמעט -->
 <section class="scr" id="loseScr">
-  <h2 class="display" style="font-size:12vw">כמעט!</h2>
+  <h1 class="display">So close!</h1>
   <div class="art" id="rabbitArt"></div>
-  <p>הפעם הפעמון לא צלצל...</p>
-  <p class="small">רוצים לנסות שוב? חכו בתור וסרקו שוב את הקוד שעל המסך.</p>
+  <p>The bell stayed quiet this time.</p>
+  <p class="small">Want another go? Wait your turn and scan the ticket again.</p>
 </section>
 
-<!-- הודעות -->
 <section class="scr" id="infoScr">
   <h2 class="display" id="infoTitle"></h2>
   <p id="infoText"></p>
-  <button class="big" id="bRetry" style="display:none">לנסות שוב</button>
+  <button class="big" id="bRetry" style="display:none">Try again</button>
 </section>
 
 <canvas id="confetti"></canvas>
-<div id="demoBar"><button id="dHit">מכה</button><button id="dWin">ניצחון</button><button id="dLose">הפסד</button></div>
+<div id="demoBar"><button id="dHit">Hit</button><button id="dWin">Win</button><button id="dLose">Lose</button></div>
 
 <script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
 <script src="../lib/config.js"></script>
@@ -146,7 +143,7 @@
     onState(st){
       commState = st;
       if ((st === "nokey" || st === "nolib" || st === "failed") && state !== "intro") {
-        info("אופס", st === "nokey" ? "המתקן עוד לא מוגדר (חסר מפתח)." : "אין חיבור לאינטרנט. בדקו את הרשת ונסו שוב.", true);
+        info("Oops", st === "nokey" ? "The game isn't set up yet. Please ask the staff." : "No internet connection. Check your network and try again.", true);
       }
     },
     onMessage(m){
@@ -161,30 +158,31 @@
         case "end": if (state === "play") onLose(); break;
         case "busy":
           clearTimeout(joinTimer); state = "info";
-          info("מישהו כבר משחק", "חכו שהמשחק ייגמר, ואז סרקו שוב את הקוד שעל המסך.", true); break;
+          info("Someone is playing", "Wait for their turn to end, then scan the ticket again.", true); break;
         case "expired":
           clearTimeout(joinTimer); state = "info";
-          info("הקוד הזה כבר לא פעיל", "סרקו שוב את הקוד שמופיע עכשיו על המסך הגדול 📷"); break;
+          info("This ticket has expired", "Scan the ticket that's on the big screen now."); break;
       }
     }
   });
 
   function join(){
-    if (commState === "nokey"){ state = "info"; info("המתקן עוד לא מוכן", "חסר מפתח Ably בקובץ lib/config.js. קראו לצוות."); return; }
-    if (commState === "nolib" || commState === "failed"){ state = "info"; info("אין חיבור", "לא הצלחנו להתחבר לשרת. בדקו את האינטרנט ונסו שוב.", true); return; }
+    if (commState === "nokey"){ state = "info"; info("Not ready yet", "The game isn't set up yet. Please ask the staff."); return; }
+    if (commState === "nolib" || commState === "failed"){ state = "info"; info("No connection", "Couldn't reach the game. Check your internet and try again.", true); return; }
     state = "wait"; show("waitScr");
     comm.publish("join", { s: sid, p: me });
     clearTimeout(joinTimer);
     joinTimer = setTimeout(() => {
       if (state === "wait"){ state = "info";
-        if (DEMO) info("מצב הדגמה", "בכתובת עם ?demo הטלפון והמסך מדברים רק כששניהם לשוניות באותו דפדפן. כדי לסרוק מטלפון אמיתי, פתחו את המסך הגדול בלי ?demo.");
-        else info("המסך לא ענה", "בדקו שיש אינטרנט ונסו שוב. אם זה חוזר — קראו לצוות.", true); }
+        if (DEMO) info("Demo mode", "In demo mode the phone and the big screen only talk when both are tabs in the same browser. Open the big screen without ?demo to play from a real phone.");
+        else info("The big screen didn't answer", "Check your internet and try again. If it keeps happening, ask the staff.", true); }
     }, 8000);
   }
 
   function onHit(h, two){
     const m = $("playMallet"); m.classList.remove("idle", "slam"); void m.offsetWidth; m.classList.add("slam");
     setTimeout(() => { m.classList.remove("slam"); m.classList.add("idle"); }, 400);
+    $("hitWord").textContent = h >= 80 ? "Mighty" : h >= 60 ? "Strong" : h >= 40 ? "Not bad" : h >= 20 ? "Weakling" : "";
     const n = $("hitNum"); n.textContent = h; n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop");
     $("meterFill").style.width = h + "%";
     vibrate(two ? [60, 40, 60] : 50);
@@ -200,7 +198,7 @@
   function confetti(){
     const cv = $("confetti"), c = cv.getContext("2d");
     cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
-    const cols = ["#f2c14e", "#fff", "#d81f2a", "#ffe9a0", "#3ccf6e", "#58b4ff"];
+    const cols = ["#f5c344", "#fff3da", "#c8202a", "#ffe7a0", "#58b4ff"];
     let ps = Array.from({ length: 160 }, (_, i) => ({ x: Math.random() * cv.width, y: -Math.random() * cv.height * .5,
       vx: (Math.random() - .5) * 6, vy: 4 + Math.random() * 8, r: (8 + Math.random() * 10) * devicePixelRatio / 2,
       a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[i % cols.length] }));
