@@ -69,7 +69,7 @@
   #camMsg:empty{display:none}
 
   /* ---------- end screens ---------- */
-  .big{font-size:min(15vh,10vw);line-height:1;margin:0;color:var(--gold);text-shadow:0 .7vh 0 var(--red-d),0 0 4vh rgba(255,220,120,.6)}
+  .big{font-size:min(12vh,8vw);line-height:1;margin:0;color:var(--gold);text-shadow:0 .7vh 0 var(--red-d),0 0 4vh rgba(255,220,120,.6)}
   #winPanel .big{animation:bounce .6s ease-in-out infinite alternate}
   #winPanel .art,#losePanel .art{width:min(34vh,24vw)}
   #winPanel .art{animation:wiggle 1.2s ease-in-out infinite}
@@ -376,7 +376,9 @@ function launchPuck(h, win){
     const label = $("hLabel");
     const start = performance.now(), from = puckH;
     const upT = 280 + 420 * h, holdT = win ? 99999 : 350, downT = 300 + 500 * h;
-    let rung = false;
+    let rung = false, done = false;
+    const finish = () => { if (!done){ done = true; resolve(); } };
+    setTimeout(finish, upT + 150);   // גיבוי: גם אם האנימציה נעצרת (לשונית ברקע), המשחק ממשיך
     const step = (now) => {
       const t = now - start;
       if (t < upT){
@@ -393,7 +395,7 @@ function launchPuck(h, win){
           setTimeout(() => { if (!win) lightPlaques(-1); }, 1300);
           label.style.transition = "none"; label.style.opacity = 1;
           setTimeout(() => { label.style.transition = "opacity .6s"; label.style.opacity = 0; }, 900);
-          resolve();
+          finish();
         }
       } else if (t < upT + holdT + downT){
         const k = (t - upT - holdT) / downT;
