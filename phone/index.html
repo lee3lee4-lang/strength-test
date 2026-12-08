@@ -4,109 +4,160 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#c8202a">
-<title>Test Your Strength</title>
+<title>Test Your Speed · מבחן מהירות</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rye&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Suez+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--night:#16213e;--night-2:#0f1830;--red:#c8202a;--red-d:#7e1018;--gold:#f5c344;--gold-d:#a8761a;--bulb:#ffe7a0;--cream:#fff3da;
-    --display:"Rye","Rockwell Extra Bold",Georgia,serif;--body:"Fredoka","Trebuchet MS",system-ui,sans-serif}
+  :root{--night:#16213e;--red:#c8202a;--red-d:#7e1018;--gold:#f5c344;--gold-d:#a8761a;--bulb:#ffe7a0;--cream:#fff3da;
+    --display:"Rye","Rockwell Extra Bold",Georgia,serif;--display-he:"Suez One","Frank Ruhl Libre",serif;
+    --body:"Fredoka","Trebuchet MS",system-ui,sans-serif}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
   body{font-family:var(--body);font-weight:500;color:var(--cream);text-align:center;user-select:none;-webkit-user-select:none;
     background:#efe6d6 url(../assets/sunburst.jpg) 50% 50%/cover no-repeat}
-  .display{font-family:var(--display);font-weight:400}
-  .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;isolation:isolate;
+  .en{font-family:var(--display);font-weight:400}
+  .he{font-family:var(--display-he);direction:rtl}
+  p{margin:0}
+
+  /* sign card screens (intro, end, info) */
+  .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;isolation:isolate;
     padding:calc(7vh + env(safe-area-inset-top)) 12vw calc(7vh + env(safe-area-inset-bottom))}
-  .scr::before{content:"";position:absolute;z-index:-1;inset:calc(3vh + env(safe-area-inset-top)) 5vw calc(3vh + env(safe-area-inset-bottom));
-    background:var(--night);border-radius:6vw;box-shadow:0 0 0 1.4vw var(--gold),0 0 0 2.6vw var(--red-d),0 4vw 8vw rgba(40,5,8,.5)}
-  .scr::after{content:"";position:absolute;z-index:-1;inset:calc(3vh + env(safe-area-inset-top) + 2.6vw) calc(5vw + 2.6vw) calc(3vh + env(safe-area-inset-bottom) + 2.6vw);
-    border:1.6vw dotted var(--bulb);border-radius:4.4vw;opacity:.85}
   .scr.on{display:flex}
-  h1{margin:0;font-size:11.5vw;line-height:.95;color:var(--gold);text-shadow:0 1vw 0 var(--red-d),0 2vw 4vw rgba(0,0,0,.45)}
-  h2{margin:0;font-size:8vw;color:var(--gold);line-height:1.05;text-shadow:0 .8vw 0 var(--red-d)}
-  p{margin:0;font-size:5vw;line-height:1.35;max-width:32ch}
-  .small{font-size:4vw;color:var(--bulb)}
-  button.big{font:700 6.4vw var(--body);background:var(--gold);color:var(--red-d);border:0;border-radius:99px;
-    padding:4vw 10vw;box-shadow:0 1.6vw 0 var(--gold-d),0 3vw 6vw rgba(0,0,0,.4);cursor:pointer}
+  .card::before{content:"";position:absolute;z-index:-1;inset:calc(3vh + env(safe-area-inset-top)) 5vw calc(3vh + env(safe-area-inset-bottom));
+    background:var(--night);border-radius:6vw;box-shadow:0 0 0 1.4vw var(--gold),0 0 0 2.6vw var(--red-d),0 4vw 8vw rgba(40,5,8,.5)}
+  .card::after{content:"";position:absolute;z-index:-1;inset:calc(3vh + env(safe-area-inset-top) + 2.6vw) calc(5vw + 2.6vw) calc(3vh + env(safe-area-inset-bottom) + 2.6vw);
+    border:1.6vw dotted var(--bulb);border-radius:4.4vw;opacity:.85}
+  .title .en{font-size:11vw;line-height:.95;color:var(--gold);text-shadow:0 1vw 0 var(--red-d)}
+  .title .he{font-size:9vw;line-height:1.1;color:var(--bulb);margin-top:1vw}
+  .lead .en{font-family:var(--body);font-weight:600;font-size:5.4vw;line-height:1.3}
+  .lead .he{font-family:var(--body);font-weight:600;font-size:5vw;line-height:1.35;color:var(--bulb);margin-top:1.4vw}
+  .small{font-size:3.8vw;color:var(--bulb);font-family:var(--body)}
+  button.big{font:700 5.6vw var(--body);background:var(--gold);color:var(--red-d);border:0;border-radius:99px;
+    padding:3.6vw 8vw;box-shadow:0 1.6vw 0 var(--gold-d),0 3vw 6vw rgba(0,0,0,.4);cursor:pointer;line-height:1.25}
+  button.big .he{font-family:var(--body);font-weight:700;display:block;font-size:5vw}
   button.big:active{transform:translateY(1.2vw);box-shadow:0 .4vw 0 var(--gold-d)}
   button.big:focus-visible{outline:3px solid #fff;outline-offset:4px}
-  .art{width:60vw;max-width:320px}
-  .mallet{width:52vw;max-width:280px;transform-origin:50% 100%}
-  .mallet.idle{animation:bob 1.4s ease-in-out infinite}
-  .mallet.slam{animation:slam .35s ease-in}
-  #hitNum{font-family:var(--display);font-size:17vw;color:#fff;text-shadow:0 1vw 0 var(--red-d);height:18vw;line-height:18vw}
-  #hitNum.pop{animation:pop .5s ease-out}
-  #hitWord{font-family:var(--display);font-size:6.5vw;color:var(--gold);min-height:8vw}
-  #meter{width:72vw;height:4.4vw;border-radius:99px;background:#0006;overflow:hidden;box-shadow:inset 0 0 0 .6vw #0006}
-  #meterFill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .4s}
-  #winScr h1{font-size:10.5vw;animation:bounce .6s ease-in-out infinite alternate}
+  .stand{width:38vw;max-width:200px}
+  .art{width:52vw;max-width:280px}
+  #winScr .title .en{font-size:12vw;animation:bounce .6s ease-in-out infinite alternate}
   #winScr .art{animation:wiggle 1.2s ease-in-out infinite}
-  .shake{animation:shake .5s 3}
+
+  /* game screen */
+  #gameScr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
+    padding:calc(2vh + env(safe-area-inset-top)) 3vw calc(2vh + env(safe-area-inset-bottom))}
+  #gameScr.on{display:flex}
+  #prompt{width:94vw;min-height:17vh;background:var(--night);border-radius:4vw;padding:2.2vh 4vw;display:flex;flex-direction:column;justify-content:center;
+    box-shadow:0 0 0 1.2vw var(--gold),0 0 0 2.2vw var(--red-d),0 3vw 6vw rgba(40,5,8,.45)}
+  #prompt .en{font-size:7vw;color:var(--gold);line-height:1.05}
+  #prompt .he{font-size:6.4vw;color:var(--bulb);line-height:1.15;margin-top:.6vh}
+  #prompt .sub{font-family:var(--body);font-weight:600;font-size:4.2vw;color:#fff;margin-top:1vh;line-height:1.3}
+  #prompt .sub.he{font-size:4vw;color:var(--bulb);margin-top:.4vh}
+  #prompt.pop{animation:pop .35s ease-out}
+  #towerBox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative;margin-top:2.4vh}
+  #towerBox svg{height:100%;max-height:62vh;width:auto;filter:drop-shadow(0 2vh 3vh rgba(40,5,8,.55))}
+  #big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-family:var(--display);font-size:42vw;color:#fff;text-shadow:0 2vw 0 var(--red-d),0 0 6vw rgba(0,0,0,.5)}
+  #big.pop{animation:pop .45s ease-out}
+  #bottom{width:94vw;display:flex;align-items:center;gap:3vw;margin-top:2vh}
+  #countBox{background:var(--night);border-radius:3vw;padding:1vh 4vw;min-width:28vw;box-shadow:0 0 0 1vw var(--gold)}
+  #count{font-family:var(--display);font-size:11vw;line-height:1;color:#fff}
+  #countLbl{font-size:3.4vw;color:var(--bulb)}
+  #timeBar{flex:1;height:5vw;border-radius:99px;background:rgba(22,33,62,.85);overflow:hidden;box-shadow:0 0 0 .8vw var(--gold)}
+  #timeFill{height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--red));transform-origin:left}
+
+  /* arrow to the physical red button (it is to the right of the phone) */
+  #pointer{position:fixed;right:-9vw;top:50%;transform:translateY(-50%);display:none;align-items:center;gap:1vw;pointer-events:none;z-index:6}
+  #pointer.on{display:flex}
+  #pointer .arrow{font-size:12vw;color:#fff;text-shadow:0 1vw 0 var(--red-d);animation:nudge .7s ease-in-out infinite}
+  #pointer .btn{width:24vw;height:24vw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a5f,var(--red) 55%,var(--red-d));
+    box-shadow:0 0 0 1.6vw var(--gold),0 0 0 2.6vw var(--night),0 0 6vw rgba(255,80,60,.8)}
+  #pointer.press .btn{animation:press .25s ease-in-out infinite alternate}
+
   .spinner{width:12vw;height:12vw;border-radius:50%;border:1.6vw solid #fff3;border-top-color:var(--gold);animation:spin 1s linear infinite}
-  #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
-  #demoBar{position:fixed;bottom:0;left:0;right:0;display:none;gap:2vw;justify-content:center;padding:2vw;background:#0008;z-index:9}
-  #demoBar button{font:600 3.6vw var(--body);border:0;border-radius:2vw;padding:2vw 3vw}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3vw)}}
-  @keyframes slam{0%{transform:translateY(-8vw)}60%{transform:translateY(5vw) scaleY(.9)}100%{transform:translateY(0)}}
-  @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
-  @keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-2vw) scale(1.06)}}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
+  .shake{animation:shake .45s}
+  #demoNote{position:fixed;bottom:1vh;left:0;right:0;font-size:3vw;color:var(--night);opacity:.7;display:none;z-index:9}
+
+  .bulb{fill:var(--bulb)}
+  .bulbs .bulb{animation:chase 1.2s infinite}
+  .win .bulbs .bulb{animation:flashb .18s infinite alternate}
+  .plaque.lit rect{fill:var(--gold)}
+  #bellG.ring{animation:ring .12s 10 alternate;transform-origin:220px 104px}
+  #puck{filter:drop-shadow(0 0 7px rgba(255,230,140,.95))}
+
+  @keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  @keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-2vw) scale(1.05)}}
   @keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
   @keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-3vw,1vw)}40%{transform:translate(3vw,-1vw)}60%{transform:translate(-2vw,1vw)}80%{transform:translate(2vw,0)}}
   @keyframes spin{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion: reduce){.mallet.idle,#winScr h1,#winScr .art{animation:none}}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3vw)}}
+  @keyframes press{from{transform:scale(1)}to{transform:scale(.88)}}
+  @keyframes chase{0%,100%{opacity:.3}50%{opacity:1}}
+  @keyframes flashb{from{opacity:.2;fill:#fff}to{opacity:1;fill:#ffd23f}}
+  @keyframes ring{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+  @media (prefers-reduced-motion: reduce){#pointer .arrow,#winScr .art,#winScr .title .en,.bulbs .bulb{animation:none}}
 </style>
 </head>
 <body>
 
-<section class="scr" id="introScr">
-  <h1 class="display">Test Your<br>Strength</h1>
-  <div class="mallet idle" id="introMallet"></div>
-  <p>Your phone is the hammer.<br>Face the big screen, then tap below.</p>
-  <button class="big" id="bJoin">I'm ready</button>
-  <p class="small">Hold on tight.</p>
+<!-- 1. place the phone -->
+<section class="scr card" id="introScr">
+  <div class="title"><p class="en">Test Your Speed</p><p class="he">מבחן מהירות</p></div>
+  <svg class="stand" viewBox="0 0 200 200" aria-hidden="true">
+    <rect x="62" y="14" width="76" height="130" rx="12" fill="#fff3da" stroke="#f5c344" stroke-width="5"/>
+    <rect x="72" y="30" width="56" height="96" rx="4" fill="#c8202a"/>
+    <path d="M40 150 h120 l-14 34 h-92z" fill="#a8761a" stroke="#f5c344" stroke-width="4"/>
+    <path d="M100 -4 v0" stroke="none"/>
+  </svg>
+  <div class="lead"><p class="en">Place your phone on the stand.</p><p class="he">הניחו את הטלפון על המעמד.</p></div>
+  <button class="big" id="bPlaced">It's on the stand<span class="he">הנחתי</span></button>
 </section>
 
-<section class="scr" id="noCodeScr">
-  <h1 class="display">Test Your<br>Strength</h1>
-  <p>Scan the ticket on the big screen to play.</p>
-</section>
-
-<section class="scr" id="waitScr">
+<!-- waiting for the station -->
+<section class="scr card" id="waitScr">
   <div class="spinner"></div>
-  <p>Stepping up to the tower…</p>
+  <div class="lead"><p class="en">Waking up the hammer…</p><p class="he">מעירים את הפטיש…</p></div>
 </section>
 
-<section class="scr" id="playScr">
-  <h2 class="display">Lift it high…<br>bring it down hard!</h2>
-  <div class="mallet idle" id="playMallet"></div>
-  <div id="hitNum"></div>
-  <div id="hitWord"></div>
-  <div id="meter"><div id="meterFill"></div></div>
-  <p class="small">Watch the tower on the big screen.</p>
+<!-- 2. the game -->
+<section id="gameScr">
+  <div id="prompt"></div>
+  <div id="towerBox"><div id="big"></div></div>
+  <div id="bottom">
+    <div id="countBox"><div id="count">0</div><div id="countLbl">presses · לחיצות</div></div>
+    <div id="timeBar"><div id="timeFill"></div></div>
+  </div>
 </section>
+<div id="pointer"><span class="arrow">➜</span><span class="btn"></span></div>
 
-<section class="scr" id="winScr">
-  <h1 class="display">Champion!</h1>
+<!-- 3. win -->
+<section class="scr card" id="winScr">
+  <div class="title"><p class="en">Champion!</p><p class="he">אלופים!</p></div>
   <div class="art" id="bearArt"></div>
-  <h2>Claim your prize</h2>
+  <div class="lead"><p class="en">Claim your prize</p><p class="he">קחו את הפרס</p></div>
+  <div class="small" id="winCount"></div>
 </section>
 
-<section class="scr" id="loseScr">
-  <h1 class="display">So close!</h1>
+<!-- 4. lose -->
+<section class="scr card" id="loseScr">
+  <div class="title"><p class="en">So close!</p><p class="he">כמעט!</p></div>
   <div class="art" id="rabbitArt"></div>
-  <p>The bell stayed quiet this time.</p>
-  <p class="small">Want another go? Wait your turn and scan the ticket again.</p>
+  <div class="small" id="loseCount"></div>
+  <button class="big" id="bAgain">Try again<span class="he">לנסות שוב</span></button>
 </section>
 
-<section class="scr" id="infoScr">
-  <h2 class="display" id="infoTitle"></h2>
-  <p id="infoText"></p>
-  <button class="big" id="bRetry" style="display:none">Try again</button>
+<!-- messages -->
+<section class="scr card" id="infoScr">
+  <div class="title"><p class="en" id="infoEn" style="font-size:8vw"></p><p class="he" id="infoHe" style="font-size:7vw"></p></div>
+  <div class="lead"><p class="en" id="infoTxtEn"></p><p class="he" id="infoTxtHe"></p></div>
+  <button class="big" id="bRetry">Try again<span class="he">לנסות שוב</span></button>
 </section>
 
 <canvas id="confetti"></canvas>
-<div id="demoBar"><button id="dHit">Hit</button><button id="dWin">Win</button><button id="dLose">Lose</button></div>
+<div id="flash"></div>
+<div id="demoNote">Demo mode · press the space bar for the red button</div>
 
 <script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
 <script src="../lib/config.js"></script>
@@ -115,112 +166,259 @@
 <script>
 (function(){
   const $ = (id) => document.getElementById(id);
+  const CFG = window.FAIR_CONFIG || {};
   const params = new URLSearchParams(location.search);
   const DEMO = params.has("demo");
-  const sid = params.get("s");
+  const SECS = Math.max(1, Math.min(9, CFG.PRESS_SECONDS || 3));
+  const CURVE = CFG.PRESS_CURVE || [[0, 0], [20, 1 / 3], [30, 0.5], [40, 1]];
+  const WIN = CURVE[CURVE.length - 1][0];
+  const PLAQUES = CFG.PLAQUES || [];
   const me = window.fairClientId("phone");
-  let state = "intro", joinTimer = null, wakeLock = null, commState = "connecting";
 
-  $("introMallet").innerHTML = FairArt.mallet("a");
-  $("playMallet").innerHTML = FairArt.mallet("b");
+  let state = "intro", commState = "connecting", joinTimer = null, wakeLock = null, timers = [];
+  let local = 0, remoteLive = 0, remoteFinal = null, pressEnd = 0;
+
   $("bearArt").innerHTML = FairArt.bear();
   $("rabbitArt").innerHTML = FairArt.rabbit();
 
-  function show(id){ document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id)); }
-  function info(title, text, retry){
-    $("infoTitle").textContent = title; $("infoText").textContent = text;
+  /* ---------- helpers ---------- */
+  function show(id){
+    document.querySelectorAll(".scr, #gameScr").forEach(s => s.classList.toggle("on", s.id === id));
+  }
+  function later(fn, ms){ const t = setTimeout(fn, ms); timers.push(t); return t; }
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+  function info(en, he, txtEn, txtHe, retry = true){
+    state = "info"; clearTimers(); $("pointer").className = "";
+    $("infoEn").textContent = en; $("infoHe").textContent = he;
+    $("infoTxtEn").textContent = txtEn; $("infoTxtHe").textContent = txtHe;
     $("bRetry").style.display = retry ? "" : "none"; show("infoScr");
   }
-
-  // רטט: עובד באנדרואיד. באייפון navigator.vibrate לא קיים — מדלגים בשקט.
-  function vibrate(pattern){ try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){} }
-  function shake(){ document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake"); }
+  function prompt(en, he, subEn = "", subHe = ""){
+    const p = $("prompt");
+    p.innerHTML = `<p class="en">${en}</p><p class="he">${he}</p>` +
+      (subEn ? `<p class="sub">${subEn}</p><p class="sub he">${subHe}</p>` : "");
+    p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
+  }
+  function big(text){ const b = $("big"); b.textContent = text; b.classList.remove("pop"); void b.offsetWidth; if (text) b.classList.add("pop"); }
+  function heightFor(n){
+    for (let i = 1; i < CURVE.length; i++){
+      const [n0, h0] = CURVE[i - 1], [n1, h1] = CURVE[i];
+      if (n <= n1) return h0 + (h1 - h0) * Math.max(0, n - n0) / (n1 - n0);
+    }
+    return 1;
+  }
+  const vibrate = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} };
   async function keepAwake(){ try { wakeLock = await navigator.wakeLock.request("screen"); } catch(e){} }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state === "play") keepAwake(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state !== "intro") keepAwake(); });
 
+  /* ---------- sounds ---------- */
+  let actx = null;
+  function audio(){ if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (actx && actx.state === "suspended") actx.resume(); return actx; }
+  function tone(f, t0, d, type = "sine", v = .2, to = null){
+    const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0); if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + d);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + d + .05);
+  }
+  const now = () => (actx ? actx.currentTime : 0);
+  const sBeep = (hi) => tone(hi ? 1320 : 660, now(), hi ? .35 : .15, "square", .1);
+  const sTick = () => tone(1800, now(), .03, "square", .05);
+  const sThunk = () => { tone(140, now(), .3, "sine", .5, 45); tone(90, now(), .2, "triangle", .3); };
+  const sRise = (h) => tone(220, now(), .3 + .5 * h, "triangle", .12, 220 + 900 * h);
+  const sDing = () => { const t = now(); [[1, .45, 3.2], [2.76, .18, 2], [5.4, .1, 1.2]].forEach(([r, v, d]) => tone(1046 * r, t, d, "sine", v));
+    [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, t + .45 + i * .13, i === 5 ? .9 : .2, "square", .07)); };
+  const sAlmost = () => { const t = now(); [392, 370, 349, 330].forEach((f, i) => tone(f, t + i * .28, i === 3 ? .7 : .26, "triangle", .15)); };
+
+  /* ---------- tower ---------- */
+  const RAIL_TOP = 212, RAIL_BOT = 858, RX = 220;
+  const puckY = (h) => RAIL_BOT - h * (RAIL_BOT - RAIL_TOP);
+  function starPath(cx, cy, R, r, n){ let d = ""; for (let i = 0; i < n * 2; i++){ const a = Math.PI * i / n - Math.PI / 2, q = i % 2 ? r : R; d += (i ? "L" : "M") + (cx + q * Math.cos(a)).toFixed(1) + " " + (cy + q * Math.sin(a)).toFixed(1); } return d + "Z"; }
+  function buildTower(){
+    let bulbs = "", ticks = "", plaques = "", n = 0;
+    for (let y = 182; y <= 918; y += 36){
+      bulbs += `<circle class="bulb" cx="34" cy="${y}" r="6" style="animation-delay:${(n % 4) * -0.3}s"/><circle class="bulb" cx="406" cy="${y}" r="6" style="animation-delay:${((n + 2) % 4) * -0.3}s"/>`; n++;
+    }
+    for (let k = 1; k < 10; k++){ const y = RAIL_BOT - k / 10 * (RAIL_BOT - RAIL_TOP), w = k % 2 ? 7 : 12;
+      ticks += `<line x1="${RX - 6 - w}" x2="${RX - 6}" y1="${y}" y2="${y}"/><line x1="${RX + 6}" x2="${RX + 6 + w}" y1="${y}" y2="${y}"/>`; }
+    PLAQUES.forEach(([presses, en, he], i) => {
+      const h = heightFor(presses), y = puckY(h), left = i % 2 === 0, x0 = left ? 56 : 236, w = 148;
+      plaques += `<g class="plaque" data-level="${h}">
+        <rect x="${x0}" y="${y - 30}" width="${w}" height="60" rx="9" fill="#fff3da" stroke="#a8761a" stroke-width="3"/>
+        <text x="${x0 + w / 2}" y="${y - 2}" font-size="25" text-anchor="middle" fill="#7e1018" font-family="Rye, Georgia, serif">${en}</text>
+        <text x="${x0 + w / 2}" y="${y + 22}" font-size="21" text-anchor="middle" fill="#7e1018" font-family="Suez One, serif" direction="rtl">${he}</text>
+        <text x="${left ? x0 + w + 10 : x0 - 10}" y="${y + 7}" font-size="20" text-anchor="${left ? "start" : "end"}" fill="#f5c344" font-family="Fredoka, sans-serif" font-weight="700">${presses}</text></g>`;
+    });
+    $("towerBox").insertAdjacentHTML("afterbegin", `
+<svg id="tower" viewBox="0 0 440 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Speed tower with a bell at the top">
+  <defs>
+    <linearGradient id="tRed" x1="0" x2="1"><stop offset="0" stop-color="#7e1018"/><stop offset=".3" stop-color="#e0303a"/><stop offset=".7" stop-color="#c8202a"/><stop offset="1" stop-color="#6a0d14"/></linearGradient>
+    <linearGradient id="tGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#f5c344"/><stop offset="1" stop-color="#a8761a"/></linearGradient>
+    <linearGradient id="tSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".5" stop-color="#c2c2cc"/><stop offset="1" stop-color="#80808c"/></linearGradient>
+    <linearGradient id="tRail" x1="0" x2="1"><stop offset="0" stop-color="#666"/><stop offset=".5" stop-color="#eee"/><stop offset="1" stop-color="#555"/></linearGradient>
+    <radialGradient id="tBell" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#fff1b0"/><stop offset=".55" stop-color="#f5c344"/><stop offset="1" stop-color="#8a5e10"/></radialGradient>
+    <radialGradient id="tPuck" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffe7a0"/><stop offset="1" stop-color="#c8202a"/></radialGradient>
+  </defs>
+  <rect x="8" y="940" width="424" height="36" rx="8" fill="url(#tRed)" stroke="#4a0a10" stroke-width="3"/>
+  <rect x="8" y="940" width="424" height="8" rx="3" fill="url(#tGold)"/>
+  <path d="M22 932 V172 Q22 120 220 120 Q418 120 418 172 V932 Z" fill="url(#tRed)" stroke="url(#tGold)" stroke-width="8"/>
+  <rect x="48" y="186" width="344" height="728" rx="16" fill="#1a2547" stroke="url(#tGold)" stroke-width="3"/>
+  <g class="bulbs">${bulbs}</g>
+  <rect x="${RX - 4}" y="150" width="8" height="${RAIL_BOT - 150 + 22}" fill="url(#tRail)"/>
+  <g stroke="#f5c344" stroke-width="2.5" opacity=".75">${ticks}</g>
+  ${plaques}
+  <g id="bellG">
+    <path d="${starPath(RX, 104, 98, 52, 10)}" fill="url(#tSilver)" stroke="#6a6a74" stroke-width="2"/>
+    <circle cx="${RX}" cy="104" r="42" fill="url(#tBell)" stroke="#6b4a0c" stroke-width="3"/>
+    <circle cx="${RX}" cy="104" r="11" fill="#8a5e10"/>
+    <ellipse cx="${RX - 14}" cy="88" rx="11" ry="6" fill="#fff" opacity=".6"/>
+  </g>
+  <g class="plaque" data-level="1">
+    <path d="M86 146 h268 l-14 18 l14 18 h-268 l14 -18 z" fill="#c8202a" stroke="#f5c344" stroke-width="3"/>
+    <text x="178" y="172" font-size="24" text-anchor="middle" fill="#fff3da" font-family="Rye, Georgia, serif">Champion</text>
+    <text x="292" y="172" font-size="23" text-anchor="middle" fill="#fff3da" font-family="Suez One, serif" direction="rtl">אלוף</text>
+  </g>
+  <rect x="${RX - 40}" y="878" width="80" height="56" rx="8" fill="url(#tRed)" stroke="#4a0a10" stroke-width="3"/>
+  <ellipse cx="${RX}" cy="878" rx="40" ry="10" fill="#2a2a30"/>
+  <rect x="${RX - 6}" y="858" width="12" height="20" fill="url(#tSilver)"/>
+  <g id="puck"><circle cx="${RX}" cy="0" r="22" fill="url(#tPuck)" stroke="#7e1018" stroke-width="3"/><circle cx="${RX - 7}" cy="-7" r="6" fill="#fff" opacity=".85"/></g>
+  <text id="hLabel" x="${RX}" y="0" font-size="52" text-anchor="middle" fill="#fff" stroke="#16213e" stroke-width="8" paint-order="stroke" font-family="Rye, Georgia, serif" opacity="0"></text>
+</svg>`);
+    setPuck(0);
+  }
+  let puckH = 0, puckAnim = 0;
+  function setPuck(h){ puckH = h; $("puck").setAttribute("transform", `translate(0 ${puckY(h)})`); }
+  function lightPlaques(h){ document.querySelectorAll("#tower .plaque").forEach(p => p.classList.toggle("lit", +p.dataset.level <= h + 0.001)); }
+  function launchPuck(h, label){
+    return new Promise((resolve) => {
+      cancelAnimationFrame(puckAnim);
+      const t0 = performance.now(), upT = 350 + 650 * h; let done = false;
+      const finish = () => { if (done) return; done = true; setPuck(h); lightPlaques(h);
+        const L = $("hLabel"); L.textContent = label; L.setAttribute("y", Math.max(270, puckY(h) - 40)); L.style.opacity = 1; resolve(); };
+      setTimeout(finish, upT + 200);
+      const step = (t) => { const k = Math.min(1, (t - t0) / upT); setPuck(h * (1 - Math.pow(1 - k, 3))); if (k < 1) puckAnim = requestAnimationFrame(step); else finish(); };
+      puckAnim = requestAnimationFrame(step);
+    });
+  }
+  buildTower();
+
+  /* ---------- confetti / effects ---------- */
+  function confetti(){
+    const cv = $("confetti"), c = cv.getContext("2d"), dpr = devicePixelRatio || 1;
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    const cols = ["#f5c344", "#fff3da", "#c8202a", "#ffe7a0", "#58b4ff"];
+    let ps = Array.from({ length: 160 }, (_, i) => ({ x: Math.random() * cv.width, y: -Math.random() * cv.height * .5,
+      vx: (Math.random() - .5) * 6, vy: 4 + Math.random() * 8, r: (8 + Math.random() * 10) * dpr / 2, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[i % cols.length] }));
+    (function loop(){ c.clearRect(0, 0, cv.width, cv.height);
+      ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += p.va; c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore(); });
+      ps = ps.filter(p => p.y < cv.height + 40); if (ps.length) requestAnimationFrame(loop); else c.clearRect(0, 0, cv.width, cv.height); })();
+  }
+  function impact(){
+    const f = $("flash"); f.style.transition = "none"; f.style.opacity = .7;
+    requestAnimationFrame(() => { f.style.transition = "opacity .5s"; f.style.opacity = 0; });
+    document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake");
+    sThunk(); vibrate(120);
+  }
+
+  /* ---------- connection to the station (laptop host) ---------- */
   const comm = FairComm({
     demo: DEMO, clientId: me,
-    onState(st){
-      commState = st;
-      if ((st === "nokey" || st === "nolib" || st === "failed") && state !== "intro") {
-        info("Oops", st === "nokey" ? "The game isn't set up yet. Please ask the staff." : "No internet connection. Check your network and try again.", true);
-      }
-    },
+    onState(st){ commState = st; },
     onMessage(m){
-      const d = m.data || {};
-      if (d.p !== me) return;
+      if (DEMO) return;
+      const d = m.data || {}; if (d.p !== me) return;
       switch (m.name){
-        case "start":
-          if (state === "wait"){ clearTimeout(joinTimer); state = "play"; show("playScr"); keepAwake(); vibrate(80); }
-          break;
-        case "hit": if (state === "play") onHit(d.h, d.two); break;
-        case "win": if (state === "play") onWin(); break;
-        case "end": if (state === "play") onLose(); break;
-        case "busy":
-          clearTimeout(joinTimer); state = "info";
-          info("Someone is playing", "Wait for their turn to end, then scan the ticket again.", true); break;
-        case "expired":
-          clearTimeout(joinTimer); state = "info";
-          info("This ticket has expired", "Scan the ticket that's on the big screen now."); break;
+        case "start": if (state === "wait"){ clearTimeout(joinTimer); startRound(); } break;
+        case "busy": if (state === "wait"){ clearTimeout(joinTimer);
+          info("Someone is playing", "מישהו משחק עכשיו", "Wait a moment, then tap Try again.", "חכו רגע ואז לחצו על \"לנסות שוב\"."); } break;
+        case "count": if (state === "press" || state === "hammer"){ remoteLive = Math.max(remoteLive, d.n | 0); showCount(); } break;
+        case "result": remoteFinal = d.n | 0; if (state === "hammer") reveal(); break;
       }
     }
   });
 
   function join(){
-    if (commState === "nokey"){ state = "info"; info("Not ready yet", "The game isn't set up yet. Please ask the staff."); return; }
-    if (commState === "nolib" || commState === "failed"){ state = "info"; info("No connection", "Couldn't reach the game. Check your internet and try again.", true); return; }
+    audio(); vibrate(30); keepAwake();
+    if (DEMO){ startRound(); return; }
+    if (commState === "nokey" || commState === "nolib" || commState === "failed"){
+      info("No connection", "אין חיבור", "Couldn't reach the game. Check your internet and try again.", "לא הצלחנו להתחבר למשחק. בדקו את האינטרנט ונסו שוב."); return; }
     state = "wait"; show("waitScr");
-    comm.publish("join", { s: sid, p: me });
+    comm.publish("join", { p: me });
     clearTimeout(joinTimer);
-    joinTimer = setTimeout(() => {
-      if (state === "wait"){ state = "info";
-        if (DEMO) info("Demo mode", "In demo mode the phone and the big screen only talk when both are tabs in the same browser. Open the big screen without ?demo to play from a real phone.");
-        else info("The big screen didn't answer", "Check your internet and try again. If it keeps happening, ask the staff.", true); }
-    }, 8000);
+    joinTimer = setTimeout(() => { if (state === "wait")
+      info("The game is resting", "המשחק נח כרגע", "The station didn't answer. Try again in a moment.", "התחנה לא ענתה. נסו שוב עוד רגע."); }, 7000);
   }
 
-  function onHit(h, two){
-    const m = $("playMallet"); m.classList.remove("idle", "slam"); void m.offsetWidth; m.classList.add("slam");
-    setTimeout(() => { m.classList.remove("slam"); m.classList.add("idle"); }, 400);
-    $("hitWord").textContent = h >= 80 ? "Mighty" : h >= 60 ? "Strong" : h >= 40 ? "Not bad" : h >= 20 ? "Weakling" : "";
-    const n = $("hitNum"); n.textContent = h; n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop");
-    $("meterFill").style.width = h + "%";
-    vibrate(two ? [60, 40, 60] : 50);
+  /* ---------- one round ---------- */
+  function showCount(){ $("count").textContent = Math.max(local, remoteLive); }
+  function startRound(){
+    clearTimers(); show("gameScr"); state = "ready";
+    local = 0; remoteLive = 0; remoteFinal = null; showCount();
+    cancelAnimationFrame(puckAnim); setPuck(0); lightPlaques(-1); $("hLabel").style.opacity = 0;
+    $("tower").classList.remove("win"); $("timeFill").style.transition = "none"; $("timeFill").style.transform = "scaleX(1)";
+    big("");
+    prompt("Get ready!", "היכונו!",
+      `When it says GO, hit the big red button on your right as fast as you can for ${SECS} seconds!`,
+      `כשיופיע "לחצו!", לחצו על הכפתור האדום הגדול מימין כמה שיותר מהר, במשך ${SECS} שניות!`);
+    $("pointer").className = "on";
+    later(() => countdown(3), 4500);
   }
-  function onWin(){
-    state = "win"; show("winScr");
-    vibrate([500, 120, 500, 120, 1200]);
-    shake(); confetti();
+  function countdown(k){
+    if (k === 0){ go(); return; }
+    state = "count"; big(String(k)); sBeep(false); vibrate(40);
+    later(() => countdown(k - 1), 850);
   }
-  function onLose(){ state = "lose"; show("loseScr"); vibrate(200); }
-
-  // קונפטי
-  function confetti(){
-    const cv = $("confetti"), c = cv.getContext("2d");
-    cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
-    const cols = ["#f5c344", "#fff3da", "#c8202a", "#ffe7a0", "#58b4ff"];
-    let ps = Array.from({ length: 160 }, (_, i) => ({ x: Math.random() * cv.width, y: -Math.random() * cv.height * .5,
-      vx: (Math.random() - .5) * 6, vy: 4 + Math.random() * 8, r: (8 + Math.random() * 10) * devicePixelRatio / 2,
-      a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[i % cols.length] }));
-    (function loop(){
-      c.clearRect(0, 0, cv.width, cv.height);
-      ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += p.va; c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore(); });
-      ps = ps.filter(p => p.y < cv.height + 40);
-      if (ps.length) requestAnimationFrame(loop); else c.clearRect(0, 0, cv.width, cv.height);
-    })();
+  function go(){
+    state = "press"; big(""); sBeep(true); vibrate(80);
+    prompt("GO! Press! Press! Press!", "לחצו! לחצו! לחצו!", "The big red button, on your right →", "הכפתור האדום הגדול, מימין ←");
+    $("pointer").className = "on press";
+    comm.publish("go", { p: me, secs: SECS });
+    pressEnd = performance.now() + SECS * 1000;
+    const tf = $("timeFill"); tf.style.transition = "none"; tf.style.transform = "scaleX(1)"; void tf.offsetWidth;
+    tf.style.transition = `transform ${SECS}s linear`; tf.style.transform = "scaleX(0)";
+    later(timeUp, SECS * 1000);
+  }
+  function timeUp(){
+    state = "hammer"; $("pointer").className = "";
+    prompt("Time's up!", "נגמר הזמן!", "Here comes the hammer…", "הפטיש יורד…");
+    later(reveal, DEMO ? 700 : 2500);     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
+  }
+  async function reveal(){
+    if (state !== "hammer") return;
+    state = "result"; clearTimers();
+    const n = Math.max(local, remoteLive, remoteFinal ?? 0);
+    $("count").textContent = n;
+    const h = heightFor(n), win = n >= WIN;
+    impact(); sRise(h);
+    await launchPuck(h, n);
+    comm.publish("done", { p: me, n });
+    if (win){
+      $("tower").classList.add("win");
+      const bell = $("bellG"); bell.classList.remove("ring"); void bell.getBBox(); bell.classList.add("ring");
+      sDing(); vibrate([400, 100, 400, 100, 900]); prompt("DING!", "דינג!");
+      later(() => { $("winCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("winScr"); state = "win"; confetti(); }, 1600);
+    } else {
+      prompt(n >= WIN * .75 ? "Almost!" : "Nice try!", n >= WIN * .75 ? "כמעט!" : "ניסיון יפה!",
+        `You needed ${WIN} presses to ring the bell.`, `צריך ${WIN} לחיצות כדי שהפעמון יצלצל.`);
+      later(() => { sAlmost(); $("loseCount").innerHTML = `<p>${n} presses. ${WIN} ring the bell.</p><p dir="rtl">${n} לחיצות. ${WIN} מצלצלות בפעמון.</p>`; show("loseScr"); state = "lose"; }, 2400);
+    }
   }
 
-  $("bJoin").onclick = () => { vibrate(30); join(); };   // הלחיצה הזו גם "מרשה" לטלפון לרטוט אחר כך
-  $("bRetry").onclick = () => { if (sid) join(); };
+  /* ---------- the red button: space bar for now ---------- */
+  addEventListener("keydown", (e) => {
+    if (e.code !== "Space" && e.key !== " ") return;
+    e.preventDefault();
+    if (state !== "press" || e.repeat) return;
+    local++; showCount(); sTick();
+  });
 
-  if (!sid) show("noCodeScr"); else show("introScr");
+  $("bPlaced").onclick = join;
+  $("bAgain").onclick = join;
+  $("bRetry").onclick = join;
+  show("introScr");
+  if (DEMO) $("demoNote").style.display = "block";
 
-  if (DEMO){
-    $("demoBar").style.display = "flex";
-    $("dHit").onclick = () => { if (state !== "play"){ state = "play"; show("playScr"); } onHit(Math.round(30 + Math.random() * 60), Math.random() > .5); };
-    $("dWin").onclick = () => { state = "play"; onWin(); };
-    $("dLose").onclick = () => { state = "play"; onLose(); };
-  }
+  // לבדיקות
+  window.__speed = { heightFor, get state(){ return state; } };
 })();
 </script>
 </body>
