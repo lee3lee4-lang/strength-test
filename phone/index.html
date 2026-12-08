@@ -245,8 +245,7 @@
       plaques += `<g class="plaque" data-level="${h}">
         <rect x="${x0}" y="${y - 30}" width="${w}" height="60" rx="9" fill="#fff3da" stroke="#a8761a" stroke-width="3"/>
         <text x="${x0 + w / 2}" y="${y - 2}" font-size="25" text-anchor="middle" fill="#7e1018" font-family="Rye, Georgia, serif">${en}</text>
-        <text x="${x0 + w / 2}" y="${y + 22}" font-size="21" text-anchor="middle" fill="#7e1018" font-family="Suez One, serif" direction="rtl">${he}</text>
-        <text x="${left ? x0 + w + 10 : x0 - 10}" y="${y + 7}" font-size="20" text-anchor="${left ? "start" : "end"}" fill="#f5c344" font-family="Fredoka, sans-serif" font-weight="700">${presses}</text></g>`;
+        <text x="${x0 + w / 2}" y="${y + 22}" font-size="21" text-anchor="middle" fill="#7e1018" font-family="Suez One, serif" direction="rtl">${he}</text></g>`;
     });
     $("towerBox").insertAdjacentHTML("afterbegin", `
 <svg id="tower" viewBox="0 0 440 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Speed tower with a bell at the top">
@@ -398,8 +397,8 @@
       later(() => { $("winCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("winScr"); state = "win"; confetti(); }, 1600);
     } else {
       prompt(n >= WIN * .75 ? "Almost!" : "Nice try!", n >= WIN * .75 ? "כמעט!" : "ניסיון יפה!",
-        `You needed ${WIN} presses to ring the bell.`, `צריך ${WIN} לחיצות כדי שהפעמון יצלצל.`);
-      later(() => { sAlmost(); $("loseCount").innerHTML = `<p>${n} presses. ${WIN} ring the bell.</p><p dir="rtl">${n} לחיצות. ${WIN} מצלצלות בפעמון.</p>`; show("loseScr"); state = "lose"; }, 2400);
+        "Faster next time to ring the bell!", "בפעם הבאה מהר יותר, והפעמון יצלצל!");
+      later(() => { sAlmost(); $("loseCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("loseScr"); state = "lose"; }, 2400);
     }
   }
 
