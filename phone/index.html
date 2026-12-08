@@ -293,7 +293,7 @@
   function launchPuck(h, label){
     return new Promise((resolve) => {
       cancelAnimationFrame(puckAnim);
-      const t0 = performance.now(), upT = 350 + 650 * h; let done = false;
+      const t0 = performance.now(), upT = 700 + 1500 * h; let done = false;
       const finish = () => { if (done) return; done = true; setPuck(h); lightPlaques(h);
         const L = $("hLabel"); L.textContent = label; L.setAttribute("y", Math.max(270, puckY(h) - 40)); L.style.opacity = 1; resolve(); };
       setTimeout(finish, upT + 200);
@@ -383,7 +383,7 @@
   function timeUp(){
     state = "hammer"; $("pointer").className = "";
     prompt("Time's up!", "נגמר הזמן!", "Here comes the hammer…", "הפטיש יורד…", "top");
-    later(reveal, DEMO ? 700 : 2500);     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
+    later(reveal, DEMO ? 1500 : 2500);     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
   }
   async function reveal(){
     if (state !== "hammer") return;
@@ -399,11 +399,11 @@
       $("tower").classList.add("win");
       const bell = $("bellG"); bell.classList.remove("ring"); void bell.getBBox(); bell.classList.add("ring");
       sDing(); vibrate([400, 100, 400, 100, 900]); prompt("DING!", "דינג!", "", "", "bottom");
-      later(() => { $("winCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("winScr"); state = "win"; confetti(); }, 1600);
+      later(() => { $("winCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("winScr"); state = "win"; confetti(); }, 3800);
     } else {
       prompt(n >= WIN * .75 ? "Almost!" : "Nice try!", n >= WIN * .75 ? "כמעט!" : "ניסיון יפה!",
         "Faster next time to ring the bell!", "בפעם הבאה מהר יותר, והפעמון יצלצל!", "bottom");
-      later(() => { sAlmost(); $("loseCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("loseScr"); state = "lose"; }, 2400);
+      later(() => { sAlmost(); $("loseCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("loseScr"); state = "lose"; }, 4000);
     }
   }
 
