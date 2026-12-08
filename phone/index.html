@@ -228,8 +228,30 @@
   const sTick = () => tone(1800, now(), .03, "square", .05);
   const sThunk = () => { tone(140, now(), .3, "sine", .5, 45); tone(90, now(), .2, "triangle", .3); };
   const sRise = (h) => tone(220, now(), .3 + .5 * h, "triangle", .12, 220 + 900 * h);
-  const sDing = () => { const t = now(); [[1, .45, 3.2], [2.76, .18, 2], [5.4, .1, 1.2]].forEach(([r, v, d]) => tone(1046 * r, t, d, "sine", v));
-    [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, t + .45 + i * .13, i === 5 ? .9 : .2, "square", .07)); };
+  // דינג של פעמון: נבנה כקובץ WAV ומנוגן דרך <audio>. ככה הוא חזק יותר, ובאייפון
+  // הוא לא תלוי בצליל ה"אפקטים" של Web Audio.
+  function makeDingUrl(){
+    const sr = 44100, dur = 3, n = sr * dur | 0, f0 = 1318.5;
+    const parts = [[1, 1, 1.4], [2.76, .5, .8], [5.4, .28, .45], [8.93, .14, .25], [0.5, .35, 1.1]];
+    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++){
+      const t = i / sr; let v = 0;
+      for (const [r, a, d] of parts) v += a * Math.exp(-t / d) * Math.sin(2 * Math.PI * f0 * r * t);
+      v *= Math.min(1, t * 600) * 0.4;
+      dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
+    }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+  const dingEl = new Audio(makeDingUrl()); dingEl.preload = "auto";
+  function unlockDing(){ try { dingEl.muted = true; const pr = dingEl.play(); if (pr) pr.then(() => { dingEl.pause(); dingEl.currentTime = 0; dingEl.muted = false; }).catch(() => { dingEl.muted = false; }); } catch(e){} }
+  const sDing = () => {
+    try { dingEl.muted = false; dingEl.currentTime = 0; dingEl.volume = 1; dingEl.play().catch(() => {}); } catch(e){}
+    const t = now(); [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, t + .55 + i * .13, i === 5 ? .9 : .2, "square", .07));
+  };
   const sAlmost = () => { const t = now(); [392, 370, 349, 330].forEach((f, i) => tone(f, t + i * .28, i === 3 ? .7 : .26, "triangle", .15)); };
 
   /* ---------- tower ---------- */
@@ -339,7 +361,7 @@
   });
 
   function join(){
-    audio(); vibrate(30); keepAwake();
+    audio(); unlockDing(); vibrate(30); keepAwake();
     if (DEMO){ startRound(); return; }
     if (commState === "nokey" || commState === "nolib" || commState === "failed"){
       info("No connection", "אין חיבור", "Couldn't reach the game. Check your internet and try again.", "לא הצלחנו להתחבר למשחק. בדקו את האינטרנט ונסו שוב."); return; }
