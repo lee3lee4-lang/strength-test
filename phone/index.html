@@ -44,22 +44,23 @@
   #winScr .art{animation:wiggle 1.2s ease-in-out infinite}
 
   /* game screen */
-  #gameScr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
-    padding:calc(2vh + env(safe-area-inset-top)) 3vw calc(2vh + env(safe-area-inset-bottom))}
-  #gameScr.on{display:flex}
-  #prompt{width:94vw;min-height:17vh;background:var(--night);border-radius:4vw;padding:2.2vh 4vw;display:flex;flex-direction:column;justify-content:center;
+  #gameScr{position:fixed;inset:0;display:none}
+  #gameScr.on{display:block}
+  #prompt{position:absolute;z-index:3;left:5vw;right:5vw;background:rgba(22,33,62,.96);border-radius:4vw;padding:2vh 4vw;display:flex;flex-direction:column;justify-content:center;
     box-shadow:0 0 0 1.2vw var(--gold),0 0 0 2.2vw var(--red-d),0 3vw 6vw rgba(40,5,8,.45)}
+  #prompt.center{top:26vh} #prompt.top{top:calc(1.5vh + env(safe-area-inset-top))} #prompt.bottom{bottom:calc(2vh + env(safe-area-inset-bottom))}
+  #prompt.hidden,#bottom.hidden{display:none}
   #prompt .en{font-size:7vw;color:var(--gold);line-height:1.05}
   #prompt .he{font-size:6.4vw;color:var(--bulb);line-height:1.15;margin-top:.6vh}
   #prompt .sub{font-family:var(--body);font-weight:600;font-size:4.2vw;color:#fff;margin-top:1vh;line-height:1.3}
   #prompt .sub.he{font-size:4vw;color:var(--bulb);margin-top:.4vh}
   #prompt.pop{animation:pop .35s ease-out}
-  #towerBox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative;margin-top:2.4vh}
-  #towerBox svg{height:100%;max-height:62vh;width:auto;filter:drop-shadow(0 2vh 3vh rgba(40,5,8,.55))}
-  #big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  #towerBox{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;display:flex;align-items:center;justify-content:center}
+  #towerBox svg{height:100%;width:100%;filter:drop-shadow(0 2vh 3vh rgba(40,5,8,.55))}
+  #big{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;
     font-family:var(--display);font-size:42vw;color:#fff;text-shadow:0 2vw 0 var(--red-d),0 0 6vw rgba(0,0,0,.5)}
   #big.pop{animation:pop .45s ease-out}
-  #bottom{width:94vw;display:flex;align-items:center;gap:3vw;margin-top:2vh}
+  #bottom{position:absolute;z-index:3;left:4vw;right:4vw;bottom:calc(2vh + env(safe-area-inset-bottom));display:flex;align-items:center;gap:3vw}
   #countBox{background:var(--night);border-radius:3vw;padding:1vh 4vw;min-width:28vw;box-shadow:0 0 0 1vw var(--gold)}
   #count{font-family:var(--display);font-size:11vw;line-height:1;color:#fff}
   #countLbl{font-size:3.4vw;color:var(--bulb)}
@@ -67,7 +68,7 @@
   #timeFill{height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--red));transform-origin:left}
 
   /* arrow to the physical red button (it is to the right of the phone) */
-  #pointer{position:fixed;right:-9vw;top:50%;transform:translateY(-50%);display:none;align-items:center;gap:1vw;pointer-events:none;z-index:6}
+  #pointer{position:fixed;right:-9vw;top:50%;transform:translateY(-50%);display:none;align-items:center;gap:1vw;pointer-events:none;z-index:2}
   #pointer.on{display:flex}
   #pointer .arrow{font-size:12vw;color:#fff;text-shadow:0 1vw 0 var(--red-d);animation:nudge .7s ease-in-out infinite}
   #pointer .btn{width:24vw;height:24vw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a5f,var(--red) 55%,var(--red-d));
@@ -123,7 +124,7 @@
 
 <!-- 2. the game -->
 <section id="gameScr">
-  <div id="prompt"></div>
+  <div id="prompt" class="hidden"></div>
   <div id="towerBox"><div id="big"></div></div>
   <div id="bottom">
     <div id="countBox"><div id="count">0</div><div id="countLbl">presses · לחיצות</div></div>
@@ -157,7 +158,7 @@
 
 <canvas id="confetti"></canvas>
 <div id="flash"></div>
-<div id="demoNote">Demo mode · press the space bar for the red button</div>
+<div id="demoNote">Demo mode · tap the screen (or the space bar) instead of the red button</div>
 
 <script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
 <script src="../lib/config.js"></script>
@@ -193,12 +194,14 @@
     $("infoTxtEn").textContent = txtEn; $("infoTxtHe").textContent = txtHe;
     $("bRetry").style.display = retry ? "" : "none"; show("infoScr");
   }
-  function prompt(en, he, subEn = "", subHe = ""){
-    const p = $("prompt");
+  function prompt(en, he, subEn = "", subHe = "", pos = "center"){
+    const p = $("prompt"); p.className = pos;
     p.innerHTML = `<p class="en">${en}</p><p class="he">${he}</p>` +
       (subEn ? `<p class="sub">${subEn}</p><p class="sub he">${subHe}</p>` : "");
     p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
   }
+  function hidePrompt(){ $("prompt").className = "hidden"; }
+  function showBottom(on){ $("bottom").classList.toggle("hidden", !on); }
   function big(text){ const b = $("big"); b.textContent = text; b.classList.remove("pop"); void b.offsetWidth; if (text) b.classList.add("pop"); }
   function heightFor(n){
     for (let i = 1; i < CURVE.length; i++){
@@ -354,7 +357,7 @@
     local = 0; remoteLive = 0; remoteFinal = null; showCount();
     cancelAnimationFrame(puckAnim); setPuck(0); lightPlaques(-1); $("hLabel").style.opacity = 0;
     $("tower").classList.remove("win"); $("timeFill").style.transition = "none"; $("timeFill").style.transform = "scaleX(1)";
-    big("");
+    big(""); showBottom(false);
     prompt("Get ready!", "היכונו!",
       `When it says GO, hit the big red button on your right as fast as you can for ${SECS} seconds!`,
       `כשיופיע "לחצו!", לחצו על הכפתור האדום הגדול מימין כמה שיותר מהר, במשך ${SECS} שניות!`);
@@ -363,12 +366,13 @@
   }
   function countdown(k){
     if (k === 0){ go(); return; }
-    state = "count"; big(String(k)); sBeep(false); vibrate(40);
+    state = "count"; hidePrompt(); big(String(k)); sBeep(false); vibrate(40);
     later(() => countdown(k - 1), 850);
   }
   function go(){
     state = "press"; big(""); sBeep(true); vibrate(80);
-    prompt("GO! Press! Press! Press!", "לחצו! לחצו! לחצו!", "The big red button, on your right →", "הכפתור האדום הגדול, מימין ←");
+    prompt("GO! Press! Press!", "לחצו! לחצו! לחצו!", "The big red button, on your right →", "הכפתור האדום הגדול, מימין ←", "top");
+    showBottom(true);
     $("pointer").className = "on press";
     comm.publish("go", { p: me, secs: SECS });
     pressEnd = performance.now() + SECS * 1000;
@@ -378,7 +382,7 @@
   }
   function timeUp(){
     state = "hammer"; $("pointer").className = "";
-    prompt("Time's up!", "נגמר הזמן!", "Here comes the hammer…", "הפטיש יורד…");
+    prompt("Time's up!", "נגמר הזמן!", "Here comes the hammer…", "הפטיש יורד…", "top");
     later(reveal, DEMO ? 700 : 2500);     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
   }
   async function reveal(){
@@ -387,17 +391,18 @@
     const n = Math.max(local, remoteLive, remoteFinal ?? 0);
     $("count").textContent = n;
     const h = heightFor(n), win = n >= WIN;
+    hidePrompt(); showBottom(false);
     impact(); sRise(h);
     await launchPuck(h, n);
     comm.publish("done", { p: me, n });
     if (win){
       $("tower").classList.add("win");
       const bell = $("bellG"); bell.classList.remove("ring"); void bell.getBBox(); bell.classList.add("ring");
-      sDing(); vibrate([400, 100, 400, 100, 900]); prompt("DING!", "דינג!");
+      sDing(); vibrate([400, 100, 400, 100, 900]); prompt("DING!", "דינג!", "", "", "bottom");
       later(() => { $("winCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("winScr"); state = "win"; confetti(); }, 1600);
     } else {
       prompt(n >= WIN * .75 ? "Almost!" : "Nice try!", n >= WIN * .75 ? "כמעט!" : "ניסיון יפה!",
-        "Faster next time to ring the bell!", "בפעם הבאה מהר יותר, והפעמון יצלצל!");
+        "Faster next time to ring the bell!", "בפעם הבאה מהר יותר, והפעמון יצלצל!", "bottom");
       later(() => { sAlmost(); $("loseCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("loseScr"); state = "lose"; }, 2400);
     }
   }
@@ -408,6 +413,12 @@
     e.preventDefault();
     if (state !== "press" || e.repeat) return;
     local++; showCount(); sTick();
+  });
+
+  // במצב הדגמה בטלפון: נגיעה במסך = לחיצה על הכפתור האדום
+  addEventListener("pointerdown", (e) => {
+    if (!DEMO || state !== "press" || e.target.closest("button")) return;
+    e.preventDefault(); local++; showCount(); sTick(); vibrate(15);
   });
 
   $("bPlaced").onclick = join;
