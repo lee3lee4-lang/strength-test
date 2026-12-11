@@ -6,8 +6,8 @@
 //   • בלי משחק (לחיצות על הכפתור בלבד): הלחיצה הראשונה מתחילה סבב, וכשלא לוחצים
 //     שנייה אחת (STOP_AFTER_MS) ← הפטיש. כך אפשר לבדוק את הכפתור והסרבו בלי טלפון ובלי מחשב.
 //
-// אחרי הלחיצות: חצי שנייה הפסקה ← הסרבו 90° למטה ← חוזר 90° למעלה ← שולח "speed:R37" (37 לחיצות)
-// ← בטלפון הדיסקית עולה ומופיע אם ניצחו.
+// אחרי הלחיצות: חצי שנייה הפסקה ← הסרבו 90° למטה (מהר) ← שנייה אחרי שהסרבו התחיל: שולח "speed:R37"
+// (37 לחיצות) ← בטלפון הדיסקית קופצת. בינתיים הסרבו חוזר 90° למעלה — לאט.
 //
 // מסך: 💤 מחכה · כל לחיצה מהבהבת נקודה למטה באמצע (ככה רואים שהכפתור עובד) · ▶ סבב רץ · ✓ הפטיש סיים
 //
@@ -26,6 +26,8 @@ const HIT_ANGLE = 90                // למטה = 90° מהמנוחה. זז לכ
 const PAUSE_MS = 500                // הפסקה אחרי סוף הלחיצות, לפני שהפטיש יורד
 const SWING_MS = 400                // זמן תנועה של 90° (SG5010: בערך 0.3–0.4 שנייה)
 const DOWN_MS = 300                 // כמה זמן הפטיש נשאר למטה
+const RETURN_MS = 1500              // כמה זמן לוקחת החזרה למעלה (יותר = לאט יותר)
+const RESULT_AFTER_MS = 1000        // הדיסקית בטלפון קופצת שנייה אחרי שהסרבו התחיל לזוז
 const STOP_AFTER_MS = 1000          // בלי משחק: כמה זמן בלי לחיצה = "הפסיקו ללחוץ"
 
 radio.setGroup(RADIO_GROUP)
@@ -46,22 +48,27 @@ let lastMsgTime = 0
 
 function showIdle() { basic.showIcon(IconNames.Asleep, 0) }
 
+// יורד מהר, מחכה למטה, וחוזר לאט (צעד קטן כל כמה אלפיות שנייה)
 function swingHammer() {
     pins.servoWritePin(SERVO, HIT_ANGLE)     // יורד 90°
     basic.pause(SWING_MS + DOWN_MS)
-    pins.servoWritePin(SERVO, REST_ANGLE)    // חוזר 90° למקום
-    basic.pause(SWING_MS)
+    const steps = 30
+    for (let i = 1; i <= steps; i++) {
+        pins.servoWritePin(SERVO, HIT_ANGLE + (REST_ANGLE - HIT_ANGLE) * i / steps)
+        basic.pause(RETURN_MS / steps)
+    }
 }
 
 function finish() {
     mode = IDLE
     basic.pause(PAUSE_MS)                       // חצי שנייה הפסקה
-    swingHammer()                               // למטה 90° ובחזרה
-    radio.sendString(PROJECT + ":R" + count)    // ← בטלפון הדיסקית עולה
+    control.inBackground(function () { swingHammer() })   // הפטיש: למטה, ובחזרה לאט
+    basic.pause(RESULT_AFTER_MS)                // שנייה אחרי שהסרבו התחיל…
+    radio.sendString(PROJECT + ":R" + count)    // ← בטלפון הדיסקית קופצת
     basic.pause(30)
     radio.sendString(PROJECT + ":R" + count)
     basic.showIcon(IconNames.Yes, 0)
-    basic.pause(1200)
+    basic.pause(SWING_MS + DOWN_MS + RETURN_MS - RESULT_AFTER_MS + 300)   // מחכים שהפטיש יחזור
     showIdle()
     wasPressed = pins.digitalReadPin(BUTTON) == PRESSED || input.buttonIsPressed(Button.A)
 }

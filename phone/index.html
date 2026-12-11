@@ -399,7 +399,7 @@
   function timeUp(){
     state = "hammer"; 
     prompt("Time's up!", "", "Here comes the hammer…", "", "top");
-    later(reveal, DEMO ? 1800 : 3500);   // הלוח: חצי שנייה הפסקה, הפטיש יורד וחוזר, ואז שולח את התוצאה     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
+    later(reveal, DEMO ? 1500 : 3500);   // הלוח: חצי שנייה הפסקה, הסרבו מתחיל, ושנייה אחרי זה שולח את התוצאה     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
   }
   async function reveal(){
     if (state !== "hammer") return;
