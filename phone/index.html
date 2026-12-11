@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#c8202a">
-<title>Test Your Speed · מבחן מהירות</title>
+<title>Test Your Speed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Suez+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -105,21 +105,21 @@
 
 <!-- 1. place the phone -->
 <section class="scr card" id="introScr">
-  <div class="title"><p class="en">Test Your Speed</p><p class="he">מבחן מהירות</p></div>
+  <div class="title"><p class="en">Test Your Speed</p></div>
   <svg class="stand" viewBox="0 0 200 200" aria-hidden="true">
     <rect x="62" y="14" width="76" height="130" rx="12" fill="#fff3da" stroke="#f5c344" stroke-width="5"/>
     <rect x="72" y="30" width="56" height="96" rx="4" fill="#c8202a"/>
     <path d="M40 150 h120 l-14 34 h-92z" fill="#a8761a" stroke="#f5c344" stroke-width="4"/>
     <path d="M100 -4 v0" stroke="none"/>
   </svg>
-  <div class="lead"><p class="en">Place your phone on the stand.</p><p class="he">הניחו את הטלפון על המעמד.</p></div>
-  <button class="big" id="bPlaced">It's on the stand<span class="he">הנחתי</span></button>
+  <div class="lead"><p class="en">Place your phone on the stand.</p></div>
+  <button class="big" id="bPlaced">It's on the stand</button>
 </section>
 
 <!-- waiting for the station -->
 <section class="scr card" id="waitScr">
   <div class="spinner"></div>
-  <div class="lead"><p class="en">Waking up the hammer…</p><p class="he">מעירים את הפטיש…</p></div>
+  <div class="lead"><p class="en">Waking up the hammer…</p></div>
 </section>
 
 <!-- 2. the game -->
@@ -127,7 +127,7 @@
   <div id="prompt" class="hidden"></div>
   <div id="towerBox"><div id="big"></div></div>
   <div id="bottom">
-    <div id="countBox"><div id="count">0</div><div id="countLbl">presses · לחיצות</div></div>
+    <div id="countBox" hidden><div id="count">0</div></div>
     <div id="timeBar"><div id="timeFill"></div></div>
   </div>
 </section>
@@ -135,25 +135,25 @@
 
 <!-- 3. win -->
 <section class="scr card" id="winScr">
-  <div class="title"><p class="en">Champion!</p><p class="he">אלופים!</p></div>
+  <div class="title"><p class="en">Champion!</p></div>
   <div class="art" id="bearArt"></div>
-  <div class="lead"><p class="en">Claim your prize</p><p class="he">קחו את הפרס</p></div>
-  <div class="small" id="winCount"></div>
+  <div class="lead"><p class="en">Claim your prize</p></div>
+  
 </section>
 
 <!-- 4. lose -->
 <section class="scr card" id="loseScr">
-  <div class="title"><p class="en">So close!</p><p class="he">כמעט!</p></div>
+  <div class="title"><p class="en">So close!</p></div>
   <div class="art" id="rabbitArt"></div>
-  <div class="small" id="loseCount"></div>
-  <button class="big" id="bAgain">Try again<span class="he">לנסות שוב</span></button>
+  
+  <button class="big" id="bAgain">Try again</button>
 </section>
 
 <!-- messages -->
 <section class="scr card" id="infoScr">
-  <div class="title"><p class="en" id="infoEn" style="font-size:8vw"></p><p class="he" id="infoHe" style="font-size:7vw"></p></div>
-  <div class="lead"><p class="en" id="infoTxtEn"></p><p class="he" id="infoTxtHe"></p></div>
-  <button class="big" id="bRetry">Try again<span class="he">לנסות שוב</span></button>
+  <div class="title"><p class="en" id="infoEn" style="font-size:8vw"></p></div>
+  <div class="lead"><p class="en" id="infoTxtEn"></p></div>
+  <button class="big" id="bRetry">Try again</button>
 </section>
 
 <canvas id="confetti"></canvas>
@@ -190,14 +190,12 @@
   function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
   function info(en, he, txtEn, txtHe, retry = true){
     state = "info"; clearTimers(); $("pointer").className = "";
-    $("infoEn").textContent = en; $("infoHe").textContent = he;
-    $("infoTxtEn").textContent = txtEn; $("infoTxtHe").textContent = txtHe;
+    $("infoEn").textContent = en; $("infoTxtEn").textContent = txtEn;
     $("bRetry").style.display = retry ? "" : "none"; show("infoScr");
   }
   function prompt(en, he, subEn = "", subHe = "", pos = "center"){
     const p = $("prompt"); p.className = pos;
-    p.innerHTML = `<p class="en">${en}</p><p class="he">${he}</p>` +
-      (subEn ? `<p class="sub">${subEn}</p><p class="sub he">${subHe}</p>` : "");
+    p.innerHTML = `<p class="en">${en}</p>` + (subEn ? `<p class="sub">${subEn}</p>` : "");
     p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
   }
   function hidePrompt(){ $("prompt").className = "hidden"; }
@@ -268,9 +266,8 @@
     PLAQUES.forEach(([presses, en, he], i) => {
       const h = heightFor(presses), y = puckY(h), left = i % 2 === 0, x0 = left ? 56 : 236, w = 148;
       plaques += `<g class="plaque" data-level="${h}">
-        <rect x="${x0}" y="${y - 30}" width="${w}" height="60" rx="9" fill="#fff3da" stroke="#a8761a" stroke-width="3"/>
-        <text x="${x0 + w / 2}" y="${y - 2}" font-size="25" text-anchor="middle" fill="#7e1018" font-family="Rye, Georgia, serif">${en}</text>
-        <text x="${x0 + w / 2}" y="${y + 22}" font-size="21" text-anchor="middle" fill="#7e1018" font-family="Suez One, serif" direction="rtl">${he}</text></g>`;
+        <rect x="${x0}" y="${y - 24}" width="${w}" height="48" rx="9" fill="#fff3da" stroke="#a8761a" stroke-width="3"/>
+        <text x="${x0 + w / 2}" y="${y + 10}" font-size="30" text-anchor="middle" fill="#7e1018" font-family="Rye, Georgia, serif">${en}</text></g>`;
     });
     $("towerBox").insertAdjacentHTML("afterbegin", `
 <svg id="tower" viewBox="0 0 440 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Speed tower with a bell at the top">
@@ -298,8 +295,7 @@
   </g>
   <g class="plaque" data-level="1">
     <path d="M86 146 h268 l-14 18 l14 18 h-268 l14 -18 z" fill="#c8202a" stroke="#f5c344" stroke-width="3"/>
-    <text x="178" y="172" font-size="24" text-anchor="middle" fill="#fff3da" font-family="Rye, Georgia, serif">Champion</text>
-    <text x="292" y="172" font-size="23" text-anchor="middle" fill="#fff3da" font-family="Suez One, serif" direction="rtl">אלוף</text>
+    <text x="220" y="174" font-size="28" text-anchor="middle" fill="#fff3da" font-family="Rye, Georgia, serif">Champion</text>
   </g>
   <rect x="${RX - 40}" y="878" width="80" height="56" rx="8" fill="url(#tRed)" stroke="#4a0a10" stroke-width="3"/>
   <ellipse cx="${RX}" cy="878" rx="40" ry="10" fill="#2a2a30"/>
@@ -317,7 +313,7 @@
       cancelAnimationFrame(puckAnim);
       const t0 = performance.now(), upT = 700 + 1500 * h; let done = false;
       const finish = () => { if (done) return; done = true; setPuck(h); lightPlaques(h);
-        const L = $("hLabel"); L.textContent = label; L.setAttribute("y", Math.max(270, puckY(h) - 40)); L.style.opacity = 1; resolve(); };
+        resolve(); };
       setTimeout(finish, upT + 200);
       const step = (t) => { const k = Math.min(1, (t - t0) / upT); setPuck(h * (1 - Math.pow(1 - k, 3))); if (k < 1) puckAnim = requestAnimationFrame(step); else finish(); };
       puckAnim = requestAnimationFrame(step);
@@ -353,7 +349,7 @@
       switch (m.name){
         case "start": if (state === "wait"){ clearTimeout(joinTimer); startRound(); } break;
         case "busy": if (state === "wait"){ clearTimeout(joinTimer);
-          info("Someone is playing", "מישהו משחק עכשיו", "Wait a moment, then tap Try again.", "חכו רגע ואז לחצו על \"לנסות שוב\"."); } break;
+          info("Someone is playing", "", "Wait a moment, then tap Try again.", ""); } break;
         case "count": if (state === "press" || state === "hammer"){ remoteLive = Math.max(remoteLive, d.n | 0); showCount(); } break;
         case "result": remoteFinal = d.n | 0; if (state === "hammer") reveal(); break;
       }
@@ -364,12 +360,12 @@
     audio(); unlockDing(); vibrate(30); keepAwake();
     if (DEMO){ startRound(); return; }
     if (commState === "nokey" || commState === "nolib" || commState === "failed"){
-      info("No connection", "אין חיבור", "Couldn't reach the game. Check your internet and try again.", "לא הצלחנו להתחבר למשחק. בדקו את האינטרנט ונסו שוב."); return; }
+      info("No connection", "", "Couldn't reach the game. Check your internet and try again.", ""); return; }
     state = "wait"; show("waitScr");
     comm.publish("join", { p: me });
     clearTimeout(joinTimer);
     joinTimer = setTimeout(() => { if (state === "wait")
-      info("The game is resting", "המשחק נח כרגע", "The station didn't answer. Try again in a moment.", "התחנה לא ענתה. נסו שוב עוד רגע."); }, 7000);
+      info("The game is resting", "", "The station didn't answer. Try again in a moment.", ""); }, 7000);
   }
 
   /* ---------- one round ---------- */
@@ -380,20 +376,19 @@
     cancelAnimationFrame(puckAnim); setPuck(0); lightPlaques(-1); $("hLabel").style.opacity = 0;
     $("tower").classList.remove("win"); $("timeFill").style.transition = "none"; $("timeFill").style.transform = "scaleX(1)";
     big(""); showBottom(false);
-    prompt("Get ready!", "היכונו!",
-      `When it says GO, hit the big red button on your right as fast as you can for ${SECS} seconds!`,
-      `כשיופיע "לחצו!", לחצו על הכפתור האדום הגדול מימין כמה שיותר מהר, במשך ${SECS} שניות!`);
+    prompt("Get ready!", "",
+      `When it says GO, hit the big red button on your right as fast as you can for ${SECS} seconds!`, "");
     $("pointer").className = "on";
-    later(() => countdown(3), 4500);
+    later(() => countdown(3), 6500);
   }
   function countdown(k){
     if (k === 0){ go(); return; }
     state = "count"; hidePrompt(); big(String(k)); sBeep(false); vibrate(40);
-    later(() => countdown(k - 1), 850);
+    later(() => countdown(k - 1), 1100);
   }
   function go(){
     state = "press"; big(""); sBeep(true); vibrate(80);
-    prompt("GO! Press! Press!", "לחצו! לחצו! לחצו!", "The big red button, on your right →", "הכפתור האדום הגדול, מימין ←", "top");
+    prompt("GO! Press! Press!", "", "The big red button, on your right →", "", "top");
     showBottom(true);
     $("pointer").className = "on press";
     comm.publish("go", { p: me, secs: SECS });
@@ -404,8 +399,8 @@
   }
   function timeUp(){
     state = "hammer"; $("pointer").className = "";
-    prompt("Time's up!", "נגמר הזמן!", "Here comes the hammer…", "הפטיש יורד…", "top");
-    later(reveal, DEMO ? 1500 : 2500);     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
+    prompt("Time's up!", "", "Here comes the hammer…", "", "top");
+    later(reveal, DEMO ? 1100 : 3000);   // הלוח: חצי שנייה הפסקה, הפטיש יורד, ואז שולח את התוצאה     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
   }
   async function reveal(){
     if (state !== "hammer") return;
@@ -416,17 +411,20 @@
     hidePrompt(); showBottom(false);
     impact(); sRise(h);
     await launchPuck(h, n);
-    comm.publish("done", { p: me, n });
-    if (win){
-      $("tower").classList.add("win");
-      const bell = $("bellG"); bell.classList.remove("ring"); void bell.getBBox(); bell.classList.add("ring");
-      sDing(); vibrate([400, 100, 400, 100, 900]); prompt("DING!", "דינג!", "", "", "bottom");
-      later(() => { $("winCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("winScr"); state = "win"; confetti(); }, 3800);
-    } else {
-      prompt(n >= WIN * .75 ? "Almost!" : "Nice try!", n >= WIN * .75 ? "כמעט!" : "ניסיון יפה!",
-        "Faster next time to ring the bell!", "בפעם הבאה מהר יותר, והפעמון יצלצל!", "bottom");
-      later(() => { sAlmost(); $("loseCount").innerHTML = `<p>${n} presses in ${SECS} seconds</p><p dir="rtl">${n} לחיצות ב-${SECS} שניות</p>`; show("loseScr"); state = "lose"; }, 4000);
-    }
+    comm.publish("back", { p: me });            // הפטיש הפיזי חוזר למקום
+    later(() => {
+      comm.publish("done", { p: me, n });
+      if (win){
+        $("tower").classList.add("win");
+        const bell = $("bellG"); bell.classList.remove("ring"); void bell.getBBox(); bell.classList.add("ring");
+        sDing(); vibrate([400, 100, 400, 100, 900]); prompt("DING! You won!", "", "", "", "bottom");
+        later(() => { show("winScr"); state = "win"; confetti(); }, 4500);
+      } else {
+        sAlmost();
+        prompt(n >= WIN * .75 ? "Almost!" : "Nice try!", "", "Faster next time to ring the bell!", "", "bottom");
+        later(() => { show("loseScr"); state = "lose"; }, 4500);
+      }
+    }, 1200);
   }
 
   /* ---------- the red button: space bar for now ---------- */
