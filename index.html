@@ -128,7 +128,7 @@
         lastActivity = Date.now();
         sendUsb(`${PROJECT}:GO${SECS}`);
       } else if (m.name === "back" && d.p === player){
-        sendUsb(`${PROJECT}:UP`);
+        sendUsb(`${PROJECT}:UP`);   // לא בשימוש יותר (הפטיש חוזר לבד), נשאר לתאימות
       } else if (m.name === "done" && d.p === player){
         log(`סבב נגמר: ${d.n} לחיצות`); setPlayer(null);
       }

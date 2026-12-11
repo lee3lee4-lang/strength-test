@@ -131,7 +131,6 @@
     <div id="timeBar"><div id="timeFill"></div></div>
   </div>
 </section>
-<div id="pointer"><span class="arrow">➜</span><span class="btn"></span></div>
 
 <!-- 3. win -->
 <section class="scr card" id="winScr">
@@ -158,7 +157,7 @@
 
 <canvas id="confetti"></canvas>
 <div id="flash"></div>
-<div id="demoNote">Demo mode · tap the screen (or the space bar) instead of the red button</div>
+<div id="demoNote">Demo mode · space bar = the red button</div>
 
 <script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
 <script src="../lib/config.js"></script>
@@ -189,7 +188,7 @@
   function later(fn, ms){ const t = setTimeout(fn, ms); timers.push(t); return t; }
   function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
   function info(en, he, txtEn, txtHe, retry = true){
-    state = "info"; clearTimers(); $("pointer").className = "";
+    state = "info"; clearTimers(); 
     $("infoEn").textContent = en; $("infoTxtEn").textContent = txtEn;
     $("bRetry").style.display = retry ? "" : "none"; show("infoScr");
   }
@@ -378,7 +377,7 @@
     big(""); showBottom(false);
     prompt("Get ready!", "",
       `When it says GO, hit the big red button on your right as fast as you can for ${SECS} seconds!`, "");
-    $("pointer").className = "on";
+    
     later(() => countdown(3), 6500);
   }
   function countdown(k){
@@ -390,7 +389,7 @@
     state = "press"; big(""); sBeep(true); vibrate(80);
     prompt("GO! Press! Press!", "", "The big red button, on your right →", "", "top");
     showBottom(true);
-    $("pointer").className = "on press";
+    
     comm.publish("go", { p: me, secs: SECS });
     pressEnd = performance.now() + SECS * 1000;
     const tf = $("timeFill"); tf.style.transition = "none"; tf.style.transform = "scaleX(1)"; void tf.offsetWidth;
@@ -398,9 +397,9 @@
     later(timeUp, SECS * 1000);
   }
   function timeUp(){
-    state = "hammer"; $("pointer").className = "";
+    state = "hammer"; 
     prompt("Time's up!", "", "Here comes the hammer…", "", "top");
-    later(reveal, DEMO ? 1100 : 3000);   // הלוח: חצי שנייה הפסקה, הפטיש יורד, ואז שולח את התוצאה     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
+    later(reveal, DEMO ? 1800 : 3500);   // הלוח: חצי שנייה הפסקה, הפטיש יורד וחוזר, ואז שולח את התוצאה     // אם התוצאה מהלוח לא הגיעה — משתמשים במה שנספר כאן
   }
   async function reveal(){
     if (state !== "hammer") return;
@@ -411,7 +410,6 @@
     hidePrompt(); showBottom(false);
     impact(); sRise(h);
     await launchPuck(h, n);
-    comm.publish("back", { p: me });            // הפטיש הפיזי חוזר למקום
     later(() => {
       comm.publish("done", { p: me, n });
       if (win){
@@ -424,21 +422,15 @@
         prompt(n >= WIN * .75 ? "Almost!" : "Nice try!", "", "Faster next time to ring the bell!", "", "bottom");
         later(() => { show("loseScr"); state = "lose"; }, 4500);
       }
-    }, 1200);
+    }, 600);
   }
 
   /* ---------- the red button: space bar for now ---------- */
   addEventListener("keydown", (e) => {
     if (e.code !== "Space" && e.key !== " ") return;
     e.preventDefault();
-    if (state !== "press" || e.repeat) return;
+    if (!DEMO || state !== "press" || e.repeat) return;   // רק במצב הדגמה במחשב
     local++; showCount(); sTick();
-  });
-
-  // במצב הדגמה בטלפון: נגיעה במסך = לחיצה על הכפתור האדום
-  addEventListener("pointerdown", (e) => {
-    if (!DEMO || state !== "press" || e.target.closest("button")) return;
-    e.preventDefault(); local++; showCount(); sTick(); vibrate(15);
   });
 
   $("bPlaced").onclick = join;
