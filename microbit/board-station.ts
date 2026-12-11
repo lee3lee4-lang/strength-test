@@ -24,7 +24,7 @@ const SERVO = AnalogPin.P2          // הסרבו SG5010
 const REST_ANGLE = 0                // למעלה (מנוחה)
 const HIT_ANGLE = 90                // למטה = 90° מהמנוחה. זז לכיוון הלא נכון? REST_ANGLE = 180, HIT_ANGLE = 90
 const PAUSE_MS = 500                // הפסקה אחרי סוף הלחיצות, לפני שהפטיש יורד
-const SWING_MS = 400                // זמן תנועה של 90° (SG5010: בערך 0.3–0.4 שנייה)
+const SWING_MS = 550                // זמן תנועה של 90° למטה. הפטיש לא מגיע עד הסוף? הגדילו
 const DOWN_MS = 300                 // כמה זמן הפטיש נשאר למטה
 const RETURN_MS = 1500              // כמה זמן לוקחת החזרה למעלה (יותר = לאט יותר)
 const RESULT_AFTER_MS = 1000        // הדיסקית בטלפון קופצת שנייה אחרי שהסרבו התחיל לזוז
@@ -52,10 +52,13 @@ function showIdle() { basic.showIcon(IconNames.Asleep, 0) }
 function swingHammer() {
     pins.servoWritePin(SERVO, HIT_ANGLE)     // יורד 90°
     basic.pause(SWING_MS + DOWN_MS)
-    const steps = 30
+    // חזרה חלקה: מעלה אחת בכל צעד
+    const steps = Math.abs(REST_ANGLE - HIT_ANGLE)
+    const dir = REST_ANGLE > HIT_ANGLE ? 1 : -1
+    const stepMs = Math.max(5, Math.idiv(RETURN_MS, steps))
     for (let i = 1; i <= steps; i++) {
-        pins.servoWritePin(SERVO, HIT_ANGLE + (REST_ANGLE - HIT_ANGLE) * i / steps)
-        basic.pause(RETURN_MS / steps)
+        pins.servoWritePin(SERVO, HIT_ANGLE + dir * i)
+        basic.pause(stepMs)
     }
 }
 
