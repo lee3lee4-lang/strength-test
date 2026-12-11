@@ -157,7 +157,7 @@
 
 <canvas id="confetti"></canvas>
 <div id="flash"></div>
-<div id="demoNote">Demo mode · space bar = the red button</div>
+<div id="demoNote">Demo mode · space bar = the button</div>
 
 <script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
 <script src="../lib/config.js"></script>
@@ -376,7 +376,7 @@
     $("tower").classList.remove("win"); $("timeFill").style.transition = "none"; $("timeFill").style.transform = "scaleX(1)";
     big(""); showBottom(false);
     prompt("Get ready!", "",
-      `When it says GO, hit the big red button on your right as fast as you can for ${SECS} seconds!`, "");
+      `When it says GO, hit the big button on your right as fast as you can for ${SECS} seconds!`, "");
     
     later(() => countdown(3), 6500);
   }
@@ -387,7 +387,7 @@
   }
   function go(){
     state = "press"; big(""); sBeep(true); vibrate(80);
-    prompt("GO! Press! Press!", "", "The big red button, on your right →", "", "top");
+    prompt("GO! Press! Press!", "", "The big button, on your right →", "", "top");
     showBottom(true);
     
     comm.publish("go", { p: me, secs: SECS });
